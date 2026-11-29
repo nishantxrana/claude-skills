@@ -1,0 +1,126 @@
+"""Narration for a science reel with Chatterbox TTS (GPU only), cloned from a calm female reference.
+
+Run inside the Chatterbox venv from the project folder:
+    <cb-venv>/bin/python voice_chatterbox.py --ref <skill>/assets/voice_ref_af_heart.wav [--end 57.0]
+Reads script.py (SC list) from the current folder. Writes voice.wav, tl.json, data.js and takes/ (every take + picks).
+
+SC format, one tuple per sentence:
+    (text, exaggeration, [key words lowercase], gap_after_seconds[, say_text])
+  text         what the captions show (and what the transcript is checked against)
+  exaggeration 0.45-0.60 calm explainer range; 0.55-0.60 only for hook / twist / CTA lines
+  key words    gold caption highlight + small loudness lift
+  gap_after    0.12-0.30 s (0.24-0.30 only after the hook and before the payoff)
+  say_text     optional: what Chatterbox is asked to say, when punctuation helps delivery
+               (e.g. "Try it yourself! A pea, at arm's length, covers ...")
+"""
+import os, sys, re, json, argparse, subprocess
+os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
+import numpy as np, soundfile as sf, torch, librosa
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--ref', required=True, help='reference voice wav (10-20 s, clean, calm)')
+ap.add_argument('--end', type=float, default=57.0, help='target time (s) when speech ends')
+ap.add_argument('--takes', type=int, default=5, help='max takes per sentence')
+ap.add_argument('--only', type=str, default='', help='comma list of sentence indexes to regenerate (others reuse takes/pickNN.wav)')
+ap.add_argument('--assemble-only', action='store_true')
+a = ap.parse_args()
+sys.path.insert(0, os.getcwd())
+from script import SC
+os.makedirs('takes', exist_ok=True)
+cl = lambda w: re.sub(r"[^a-z'\-]", "", w.lower())
+norm = lambda s: re.sub(r"[^a-z ]", "", s.lower().replace('-', ' ')).split()
+NUMWORDS = {'zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','twenty',
+            'thirty','forty','fifty','hundred','thousand','million','billion','percent','kilometres','kilometers','metres','degrees'}
+
+def timings(toks, s, sr):
+    d = len(s)/sr; env = np.convolve(np.abs(s), np.ones(int(.012*sr))/int(.012*sr), 'same')[::int(.01*sr)]
+    sil = env < 0.06*env.max(); pz = []; i = 0
+    while i < len(sil):
+        if sil[i]:
+            j = i
+            while j < len(sil) and sil[j]: j += 1
+            if (j-i) >= 9 and i > 5 and j < len(sil)-5: pz.append((i*.01, j*.01))
+            i = j
+        else: i += 1
+    bounds = [wi for wi, w in enumerate(toks[:-1]) if re.search(r'[.,:;?!]$', w)]
+    wts = [max(2, len(cl(w)))+1 for w in toks]; segs = []
+    if bounds and len(pz) >= len(bounds):
+        sel = sorted(sorted(pz, key=lambda p: -(p[1]-p[0]))[:len(bounds)]); prev = 0; st = 0
+        for b, (p0, p1) in zip(bounds, sel): segs.append((st, b, prev, p0)); st = b+1; prev = p1
+        segs.append((st, len(toks)-1, prev, d))
+    else: segs = [(0, len(toks)-1, 0, d)]
+    out = [None]*len(toks)
+    for x, b, t0, t1 in segs:
+        tw = sum(wts[x:b+1]); acc = 0
+        for wi in range(x, b+1): x0 = t0+(t1-t0)*acc/tw; acc += wts[wi]; out[wi] = (x0, t0+(t1-t0)*acc/tw)
+    return out
+
+def trim(w, sr):
+    idx = np.where(np.abs(w) > .012*np.abs(w).max()/.9)[0]
+    return w[max(0, idx[0]-int(.015*sr)): idx[-1]+int(.05*sr)]
+
+SR = 24000
+if not a.assemble_only:
+    assert torch.cuda.is_available(), 'CUDA GPU not available: refusing to run Chatterbox on CPU'
+    from chatterbox.tts import ChatterboxTTS
+    from faster_whisper import WhisperModel
+    print('device cuda', torch.cuda.get_device_name(0), flush=True)
+    m = ChatterboxTTS.from_pretrained(device='cuda'); SR = m.sr
+    m.prepare_conditionals(a.ref, exaggeration=0.5)
+    asr = WhisperModel('small.en', device='cpu', compute_type='int8')   # CPU keeps the 4 GB GPU free for TTS
+    only = {int(x) for x in a.only.split(',') if x.strip()}
+    for i, row in enumerate(SC):
+        if only and i not in only: continue
+        text, ex = row[0], row[1]; say = row[4] if len(row) > 4 else text; best = None
+        for k in range(a.takes):
+            torch.manual_seed(1000+i*17+k)
+            with torch.inference_mode():
+                w = m.generate(say, audio_prompt_path=a.ref, exaggeration=ex, cfg_weight=.5, temperature=.75).squeeze().cpu().numpy()
+            w = trim(w, SR); d = len(w)/SR; wps = len(text.split())/d
+            segs, _ = asr.transcribe(librosa.resample(w, orig_sr=SR, target_sr=16000), beam_size=5, language='en')
+            heard = ' '.join(s.text.strip() for s in segs)
+            miss = [x for x in norm(text) if x not in norm(heard) and x not in NUMWORDS]
+            extra = len(norm(heard)) - len(norm(text))
+            score = len(miss)*3 + max(0, extra-1)*2 + (0 if 2.0 < wps < 4.0 else 3)
+            sf.write(f'takes/s{i:02d}_{k}.wav', w, SR)
+            print(i, k, f'{d:.2f}s wps {wps:.2f} miss {miss} extra {extra} | {heard}', flush=True)
+            if best is None or score < best[0]: best = (score, w, k, heard)
+            if score == 0: break
+        sf.write(f'takes/pick{i:02d}.wav', best[1], SR)
+        print('pick', i, 'take', best[2], 'score', best[0], flush=True)
+        if best[0] > 0: print('WARN sentence', i, 'still differs from script:', best[3], flush=True)
+
+# ---- assemble: fit speech to the target end with a gentle tempo change (pitch unchanged) ----
+ws = []
+for i in range(len(SC)):
+    w, SR = sf.read(f'takes/pick{i:02d}.wav'); ws.append(w)
+gaps = sum(r[3] for r in SC[:-1]); speech = sum(len(w) for w in ws)/SR
+fac = speech/(a.end-gaps)
+print(f'speech {speech:.2f}s + gaps {gaps:.2f}s; tempo {fac:.3f}', flush=True)
+if fac > 1.10 or fac < 0.92:
+    print('WARN tempo outside 0.92-1.10: shorten or lengthen the script instead of stretching further', flush=True)
+fac = min(1.10, max(0.92, fac))
+if abs(fac-1) > 0.005:
+    out = []
+    for i, w in enumerate(ws):
+        sf.write('takes/_a.wav', w, SR)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'takes/_a.wav', '-af', f'atempo={fac:.4f}', 'takes/_b.wav'], check=True)
+        out.append(sf.read('takes/_b.wav')[0])
+    ws = out
+sents = []; aud = []; t = 0.0
+for w, row in zip(ws, SC):
+    text, keys, gap = row[0], [cl(x) for x in row[2]], row[3]
+    toks = text.split(); tw = timings(toks, w, SR); g = np.ones(len(w))
+    for tok, (x0, x1) in zip(toks, tw):
+        if cl(tok) in keys:
+            i0, i1 = int(x0*SR), int(min(x1, len(w)/SR)*SR)
+            if i1-i0 > 10: g[i0:i1] += .12*np.hanning(i1-i0)
+    y = w*g; d = len(y)/SR
+    sents.append({'t0': round(t, 3), 't1': round(t+d, 3), 'text': text,
+                  'words': [{'w': x, 'a': round(t+p, 3), 'b': round(t+q, 3), 'key': cl(x) in keys} for x, (p, q) in zip(toks, tw)]})
+    aud += [y, np.zeros(int(gap*SR))]; t += d+gap
+v = np.concatenate(aud[:-1]); v = v/np.max(np.abs(v))*.9; sf.write('voice.wav', v, SR)
+tl = {'total': 60.0, 'sents': sents}; json.dump(tl, open('tl.json', 'w'))
+open('data.js', 'w').write('window.TL='+json.dumps(tl)+';')
+print('end', round(sents[-1]['t1'], 2))
+for i, s in enumerate(sents): print(i, s['t0'], s['t1'], s['text'][:44])

@@ -1,0 +1,316 @@
+---
+name: "x-reel"
+description: "X-Reel: make a studio-quality, upload-ready 60s 9:16 animated science/tech explainer reel (MP4): fact-checked hook-buildup-payoff script, calm female Chatterbox narrator (GPU, transcript-checked, mastered), illustration kit + real CC0/NASA textures, parallax worlds, varied transitions, motion blur, bloom/grade/grain finish, AI-scored music (ACE-Step on GPU), earshot sound effects, calm word-synced captions and a looping wordmark end card. Since 4.1: GPU-rendered pro finish (1.5x supersampling, 10-sample motion blur, WebGL bloom/god rays/grade), optional three.js 3D hero objects, textured surfaces, layer depth of field, spring motion, animated callouts, and a scored, gated 3-second hook."
+---
+
+# X-Reel (science reel maker: v2 studio pipeline + v3 "pro" render engine, plugin 4.1)
+
+Produces one finished vertical reel (Instagram Reels / YouTube Shorts / Facebook Reels) that explains one science or technology mechanism in about 60 seconds, at the quality the user approved on 22 Nov 2026 ("The Moon looks huge on the horizon", v2). Everything that made that version good is written down here and bundled as code. Since skill 4.1 (29 Nov 2026, approved on the ear-pop reel) every reel also uses the v3 "pro" engine layer (`engine/pro.js`): GPU rendering, 1.5x supersampling, 10-sample motion blur, a WebGL finishing pass, optional three.js 3D hero objects, richer surface detail, depth of field by layer, spring motion and animated callouts (Phase 4, "Pro layer"). Follow it closely; do not fall back to the older v1 look (chips, pills, boxed captions, flat code shapes, crossfades only, synth loop, progress bar).
+
+**Output spec (always):** MP4, H.264 + AAC, 1080x1920, 30 fps, exactly 60.0 s, integrated loudness about -14.5 LUFS, true peak at or below -1.5 dBFS. The upload MASTER is encoded at crf 19 (preset slow) / 13 Mbps cap (size set by crf, at most about 100 MB). A separate preview copy under 30 MB is made only for viewing in the app; the master is never reduced to fit a preview limit.
+
+**The look in one paragraph:** a dark navy cinematic world with one light source, real photo textures (CC0 / NASA) for the hero object, a flat-vector illustration kit (soft gradients, rim light, one highlight stroke), depth layers with haze and out-of-focus background and foreground layers, a 3D-rendered hero object where it helps (three.js, lit by an environment), textured and recessed-shaded surfaces, a camera that moves inside each scene with a slight handheld drift, cuts that change with the story (zoom-through, whip, match, cross), 10-sample motion blur, multi-scale bloom, god rays from the world's light source, lens dirt, a slight chromatic edge, a split-tone filmic grade (cool shadows, warm highlights), animated film grain, calm captions (white, key words gold, no boxes), small uppercase section titles with a gold rule, sentence-case labels with a coloured dot that spring in, anatomy/part callouts with a leader line that draws on, an AI-generated documentary score that drops out before the reveal, earshot sound effects on every on-screen event, a mastered calm female voice, and an ending that lands on a quotable callback, a wordmark sting and a seamless loop back into the hook.
+
+Invoke as `/x-reel:x-reel`. This is the maintained plugin version (repo `claude-skills`, `plugins/x-reel`) of the earlier `science-reel-maker` skill; `<skill>` below means this skill's folder.
+
+## Standing user preferences (permanent; apply to every reel)
+1. **Narrator voice and ending.** A calm female narrator: Chatterbox cloned from `assets/voice_ref_af_heart.wav`, always run on the GPU, never on CPU. Chatterbox's default (male) voice was rejected. No spoken "Follow for more" and no follow button or pill in the video: end on the callback line, the wordmark end card and a seamless loop; the follow ask goes in the post caption.
+2. **Delivery files.** The full-quality master (up to about 100 MB; never capped lower) is always the file to upload and is never reduced in quality to fit a size limit. Make a separate preview copy under 30 MB only for viewing on phone/web (the in-app viewer refuses larger files), and name both files in the reply, saying clearly which one to upload.
+3. **Tools location.** All reel tools and models live permanently in `~/reel-tools` (about 21 GB: render, voice and music environments, fonts). Every reel starts with `tools_check.sh`; nothing is installed into the session scratchpad or other temporary folders. If the tools are not found there (or parts are missing), ask the user whether to set them up for this system before installing anything (see Phase 0 step 5).
+4. **Music level.** Background music peaks at 60 % of the original level (`mix.py`: music peak 0.162 instead of 0.27). Ducking under the voice (about 55 %) and the short music stop before the reveal stay as they are.
+
+## What is bundled (`<skill>` = this skill's base directory)
+
+| Path | What it is |
+|---|---|
+| `engine/core.js` | The v2 render engine (topic-independent): timing helpers, photo-disk renderer, night-sky helpers, labels/eyebrows, calm captions, transitions, bloom + grade, grain, loop dissolve, 3-sample motion blur (`RB`), asset boot. |
+| `engine/svg_kit.js` | Illustration kit as SVG strings: `eye`, `brain`, `hand` (pinch), `person`, `pine`, `oak`. Extend it in the same style. |
+| `engine/pro.js` | v3 "pro" layer (topic-independent, load after core.js): 1.5x supersampled scene rendering (`SS`), handheld drift, WebGL2 finishing pass (multi-scale bloom, god rays, lens dirt, chromatic edge, halation, split-tone grade, filmic contrast, vignette; falls back to the v2 finish without WebGL2), `POSTCFG(si,t)`, `spr()` spring, `vn()/fbm()` smooth noise, `ring()`, `fmtN()` counters, spring-in `label`/`eyebrow`, `callout()`, `bokeh()`, `inset()` recessed shading, `noise2()` noise textures, `t3init()` three.js layer, `TNOW`. |
+| `engine/three_classic.js` | three.js r169 (MIT) as a classic script (`window.THREE`), needed only for 3D hero objects. |
+| `engine/kit3d/plane3d.js` | Procedural 3D airliner (livery texture, physical materials, nav lights, strobe): `plane3d(c,x,y,w,{yaw,pitch,roll,t,key})`. The pattern to copy for other 3D hero objects. |
+| `engine/reel.html` | Page template: data.js, fonts.js, `<!--IMAGES-->` slot, three_classic.js, svg_kit.js, core.js, pro.js, `<!--KIT3D-->` slot, scenes.js, `boot()`. |
+| `examples/moon-illusion/` | The approved reel: `scenes.js` (13 scenes, every technique in use), `script.py`, `mix.py` (full cue sheet), `sfx.json`, `art_brief.md`, `reference_frames.jpg` (22-frame sheet of the final video). **Read `scenes.js` and look at `reference_frames.jpg` before writing a new reel.** |
+| `examples/ear-pop/` | The first reel on the v3 pro engine ("Why do your ears pop on a plane?"): `scenes.js` (shared ear-world cross-section with tissue texture, `inset()` shading, callouts, the 3D plane, cabin depth of field, light beam, `POSTCFG`), `script.py`, `mix.py`, `sfx.json`, `art_brief.md`, `reference_frames.jpg`, `svg_kit.js` (the kit plus the reel's `head` profile and `plane` drawings). **Read it for every pro-layer technique.** |
+| `scripts/voice_chatterbox.py` | GPU-only Chatterbox narration with per-sentence emotion, Whisper transcript check + retries, tempo fit, word timings -> voice.wav, tl.json, data.js. |
+| `scripts/add_endcard.py` | Appends the silent end-card scene to the timeline. |
+| `scripts/master_voice.sh` | Voice mastering chain (EQ, compression, de-ess, limiter). |
+| `scripts/tools_check.sh` | Checks/installs the permanent tool home `~/reel-tools` (render, voice, music envs, Kokoro files, fonts, GPU). |
+| `scripts/ace_setup.sh`, `scripts/score_ace.py`, `scripts/score_check.py` | ACE-Step 1.5 music: install + patches for 4 GB pre-Ampere GPUs, generation, objective sanity check. |
+| `scripts/score_synth.py` | Fallback score arranged in code to the story beats (only if ACE-Step is unavailable). |
+| `scripts/mix.py`, `scripts/sfx_base.json` | Mix template (score or synth bed, earshot SFX placed by peak, ducking, music stop) and the base earshot spec. |
+| `scripts/gpu_check.py` | Shows which GPU headless Chromium renders on (Vulkan / EGL / software) with a quick benchmark. Run once per machine. |
+| `scripts/rend.py` | Playwright renderer on the GPU (ANGLE-Vulkan; `GPU=0` for software): stills or encoded frame ranges, `MB` env = motion-blur samples (default 10), `PAGE` env = page, JPEG 0.96. |
+| `scripts/embed_assets.py` | Embeds Inter fonts and images as data URLs (no canvas tainting). |
+| `scripts/finalize.sh` | Concat, mux, master encode, preview copy, checks, copy to deliverables. |
+| `scripts/review_sheet.py` | Contact sheets for stills or the finished video. |
+| `assets/voice_ref_af_heart.wav` | The channel narrator's reference voice (never change unless the user asks). |
+
+## Companion skills (load with the Skill tool at the phase named)
+- `openverse:openverse` (Phase 1b): real CC0 / public-domain photo textures. Fallback: Wikimedia/NASA direct, or draw it.
+- `bang-motion` (Phase 4): its anti-slideshow laws, applied to the canvas scene plan (never port the build to GSAP).
+- `earshot:earshot` (Phase 8): every sound effect and ambience bed.
+If one is not installed, say so in one line and continue with the fallback.
+
+Work through the phases in order. Never skip the fact-check, the style-frame gate or the final review. Tell the user one short line at each milestone (script ready, voice ready, style frames approved, render started, music ready, final delivered).
+
+---
+
+## Phase 0 - Setup and environment rules
+
+1. **Folders.** Work in the session scratchpad. Project: `<scratch>/<slug>/`. Deliverables: `Final Content/` if it exists in the working directory, else `/mnt/user-data/outputs/` if it exists, else ask once.
+2. **Long work runs in the background.** Every shell call has a time limit. Installs, model downloads, voice generation, renders and music run with `run_in_background: true`; watch them with the Monitor tool using a filter that matches progress AND failure (`Traceback|Error|OutOfMemory|exit|success`). A plain `cmd &` inside a normal Bash call can be killed when the call returns. Never `pkill -f <name>` from a shell whose own command line contains that name (it kills itself).
+3. **zsh:** an unmatched glob is an error (`rm -f part*.mp4`, `--include=*.py`); use explicit names, quote globs, or `setopt null_glob`.
+4. **ffmpeg** never writes directly to the final name: write `x.part.mp4`, then `mv`.
+5. **Tools live permanently in `~/reel-tools`** (`<tools>` below; override with `REEL_TOOLS`). Never install environments or model weights into the session scratchpad: it is wiped on reboot and every reel would reinstall ~22 GB. First thing in every run:
+   `bash <skill>/scripts/tools_check.sh` -> prints OK/MISSING per part. If `~/reel-tools` is not found or anything is MISSING, do not install on your own: tell the user what is missing and ask (AskUserQuestion) whether to set it up for this system. On a yes, first check the system (OS, Python, `nvidia-smi` GPU and VRAM, free disk: about 22 GB needed), adapt the setup to it, then run `bash <skill>/scripts/tools_check.sh --install` in the background (first full install about 15-25 min) and check again.
+   - Python pin: the environments run on their own uv-managed Python 3.12 in `<tools>/python`. If an OS upgrade replaces the system Python and tools_check shows MISSING while the ~21 GB is still on disk, check `readlink <tools>/venv/bin/python3` first and re-point the env symlinks and `pyvenv.cfg` `home` at `<tools>/python` (`UV_PYTHON_INSTALL_DIR=<tools>/python <tools>/uvenv/bin/uv python install 3.12`) instead of reinstalling.
+   - `<tools>/venv`: render env (playwright, soundfile, pyloudnorm, scipy, pillow, kokoro-onnx, parselmouth, earshot).
+   - `<tools>/cb`: voice env (chatterbox-tts, faster-whisper, `setuptools<81`; without that pin Chatterbox's watermarker fails with `'NoneType' object is not callable`).
+   - `<tools>/ace/ACE-Step-1.5`: music env (uv-synced `.venv`, ~6 GB weights in `checkpoints/`, two local patches for 4 GB pre-Ampere GPUs; built by `ace_setup.sh <tools>`).
+   - `<tools>/kokoro` (only to rebuild the voice reference) and `<tools>/fonts` (Inter 600/700/800).
+   - Chatterbox and Whisper weights cache in `~/.cache/huggingface` (permanent). A venv cannot be moved (absolute paths inside); rebuild it in place instead, the pip/uv caches make that quick.
+6. **GPU.** `nvidia-smi`; `<tools>/cb/bin/python -c "import torch;print(torch.cuda.is_available())"` must print True (tools_check.sh tests this). The voice and music scripts refuse to run on CPU by design; if CUDA is missing, stop and tell the user. Measured on a GTX 1650 (4 GB): Chatterbox 3.3 GB peak, ACE-Step 3.4 GB peak. Run them one after the other, never at the same time.
+6b. **GPU rendering for the video frames (skill 4.1).** `rend.py` launches Chromium with `--use-angle=vulkan --enable-gpu --ignore-gpu-blocklist`, so the 2D canvas, the WebGL finishing pass and three.js all run on the NVIDIA GPU. Without these flags headless Chromium silently uses SwiftShader (CPU): 2.5x slower on canvas work and much slower on WebGL. Check once per machine (and whenever renders feel slow): `<tools>/venv/bin/python <skill>/scripts/gpu_check.py` -> the `vulkan` line must say `GPU` and name the NVIDIA card (measured: 50 ms vs 123 ms software on the canvas test). If Vulkan fails but `gl-egl` says GPU, render with `GPU=egl`; `GPU=0` forces software as a last resort (then lower `MB` to 4-6). What the GPU buys: with it, MB=10 plus 1.5x supersampling plus the WebGL pass costs about the same per frame as the old MB=3 software render (0.2 s/frame). Rendering runs 3-4 browser workers in parallel on one GPU without trouble (each uses a few hundred MB of VRAM), but never while Chatterbox or ACE-Step is using the GPU (4 GB card): check `nvidia-smi` first and wait.
+7. **Chromium:** `rend.py` finds it in `/opt/pw-browsers/chromium-*` or `~/.cache/ms-playwright/chromium-*`; do not run `playwright install` if either exists.
+8. **Fonts:** Inter is usually not installed (captions silently fall back to serif). They are kept in `<tools>/fonts` (tools_check.sh downloads them if missing); run `embed_assets.py fonts <tools>/fonts` -> `fonts.js`. The engine also registers the 600 file as weights 500 and 300 so lighter labels still render in Inter.
+9. **Images** on the canvas must be data URLs (`embed_assets.py image NAME file` -> `img_NAME.js`, available as `imgs.name`); a file:// image taints the canvas and `toDataURL` fails.
+
+---
+
+## Phase 1 - Research and fact-check (mandatory)
+
+1. Run 2-4 web searches on the mechanism. Prefer primary or authoritative sources: peer-reviewed papers (PubMed, Nature, PLOS), NASA, NOAA, FDA, university pages, manufacturer notes.
+2. Fact sheet: the core mechanism in 3-4 steps, 1-2 striking numbers with source, the most common misconception, any debate or counter-study, one surprising twist for the payoff.
+3. Guardrails:
+   - Every number on screen or in narration traces to a source.
+   - Debated science is shown as debated, on screen and in narration (e.g. "Why it happens: still debated" + "NASA: the cause isn't fully understood"). Never present a hypothesis as settled.
+   - Avoid classic oversimplifications ("the ocean is blue because it reflects the sky", "energy disappears").
+   - Name a cited study or survey in small text (e.g. "perception surveys (McCready)").
+4. If the user supplied an idea list with Hook / Build-up / Payoff / Fact guardrail, follow it and still verify every claim.
+
+## Phase 1b - Real textures and illustrations (free sources first)
+
+Decide which 1-3 objects should be real photos (the hero object almost always: the Moon, Earth, a planet, a gecko toe, a crystal) and which are illustrations.
+- **Photos:** load `openverse:openverse`; search with `license=cc0,pdm&size=large`; look at candidates with Read; open the `foreign_landing_url` to confirm the licence; download into its own folder. NASA imagery on Wikimedia Commons is public domain and excellent (the approved reel used "The Earth seen from Apollo 17"). Crop to the subject, circle/alpha mask with a supersampled ellipse, lift brightness/contrast (Moon: brightness 1.55, contrast 1.15), save PNG ~800-900 px, embed.
+- **Biology/medicine:** NIH BioArt Source (free incl. commercial, SVG available; credit appreciated or required per entry) and Servier Medical Art (CC BY 4.0, credit required).
+- **Everything else:** draw it with the SVG illustration kit (Phase 4). Do not use antique engravings or mismatched clip art next to the flat-vector style.
+- Never photos of real people, logos or brands. Record title, creator, licence and URL for the credits file.
+
+---
+
+## Phase 2 - Script (Hook -> Build-up -> Payoff)
+
+Target 145-160 spoken words, 11-13 sentences, speech ending at 56.5-58 s, then a 2-3 s silent end card.
+
+### Structure and timing
+| Time | Beat | Job |
+|---|---|---|
+| 0-5 s | HOOK | One contradiction that breaks an assumption. First word already interesting. No greeting, no "did you know", no channel name. |
+| 5-12 s | PROOF | Evidence the hook is real, or the familiar assumption shown wrong. |
+| 12-35 s | MECHANISM | The hidden system in 2-4 visual steps, one idea per sentence, each step its own scene. |
+| 35-50 s | PAYOFF | Resolve the hook: the experiment, the number, the honest caveat. |
+| 50-57 s | TWIST + CALLBACK | One extra surprising fact (often a viewer challenge), then the quotable callback line. |
+| 57-60 s | END CARD + LOOP | No narration. Wordmark sting, settle into the frame-0 composition, dissolve into the hook. |
+
+### Hook formulas
+- Myth-flip: "Your fridge doesn't make cold. It steals heat... and dumps it in your kitchen."
+- Hidden agent: "Your fingers don't wrinkle because they soak up water. Your nervous system does it... on purpose."
+- Absurd contrast: "Why does your touchscreen work with a sausage... but not with gloves?"
+- An ellipsis before the twist word gives a natural dramatic pause.
+
+### The first 3-5 seconds decide everything (skill 4.1, user priority)
+Most viewers leave in the first 3 s, so the hook gets more effort than any other scene. Rules:
+1. **Write 5 hook candidates**, each a different formula (myth-flip, hidden agent, absurd contrast, "you're doing it right now", impossible number, mini-mystery "This tiny door..."). Score each 1-5 on: surprise (breaks an assumption?), curiosity gap (an open question the viewer needs closed?), concreteness (an object you can picture in frame 1?), speed (the twist word lands by 2.5 s spoken?), relevance ("you"/"your", something viewers have felt). Use the highest total; show the user the top 2 in one line.
+2. **Spoken:** the first word is already the subject or the twist ("That pop...", "Your fridge..."), never a setup ("So", "Have you ever", "Today", "Did you know", "Here's why"). At most 12-14 words before the ellipsis payoff; the twist word lands at 1.5-2.5 s. End the hook on an unresolved image ("...finally snapping open.") that the reel pays off later; never answer the question in the hook.
+3. **Visual, frame 0:** the first frame is a finished, thumbnail-strength composition, not a fade from black: the hero object big (at least 40 % of the frame), already in its strange state (straining, glowing, cracked), one focal point, high contrast against a dark background, warm light source in frame. The camera is already moving at frame 0 (push-in 10-15 % over the hook).
+4. **Beat map:** 0-0.4 s cold-open hit (sound + light pulse on the hero; the engine's `hit` at 0.36 s); 0.4-1.5 s the hero shows its problem (pressure, motion, tension); 1.5-3 s the payoff action happens ON the twist word (snap, pop, flip, reveal) with camera shake 8-10 px, a burst ring and the matching sound effect; 3-5 s a second, smaller surprise or a promise of more (zoom deeper, a label, the eyebrow of the next scene) so there is no dead air before the proof.
+5. **Pattern interrupt every ~1 s** in the hook: something visibly changes (arrows pulse, a label pops, the camera kicks, colour shifts). No static moment longer than 1 s in 0-5 s.
+6. **Captions in the hook:** the twist word is a key word (gold); keep groups short (1-2 words) so the reading pace matches the beat.
+7. **Sound:** no music intro; the score enters under the voice, the first SFX hit lands at 0.36 s, the payoff action has its own sound peak exactly on the word.
+8. **Loop-ready:** the last frame dissolves into frame 0, so a viewer on the second loop sees the hook again; the end card settles into exactly the frame-0 composition.
+9. **Gate:** in Phase 6 render stills at 0.0, 0.5, 1.5, 2.5, 3.5 and 5.0 s and judge them as a sequence: would a stranger scrolling past stop at frame 0? Is the hero recognisable in under 0.5 s? Does each still differ visibly from the last? If any answer is no, fix the hook before anything else.
+
+### Writing rules
+- Humour (user preference since 24 Nov 2026): a bit funny through dry sarcasm and deadpan wit, aimed at adults. One running gag that explains the science; deadpan visual punchlines (ironic stamps, labels, signs). Never googly eyes, cartoon faces on objects or kid-style sound words (YOINK, CHA-CHING, POP!). Quality and fact-checking stay exactly as strict.
+- Spoken, warm, second person, short sentences, contractions.
+- Plant rhetorical questions ("The proof?", "So what's going on?") for pitch variety.
+- One relatable physical beat or viewer challenge ("Try it yourself", "Try it tonight").
+- Do not narrate what the picture already shows; labels carry detail.
+- 1-3 key words per sentence (gold in captions, small loudness lift).
+
+### Ending (professional, never a spoken "follow")
+1. Last spoken line = the quotable callback, restating the payoff in fresh words that echo the hook ("Your eyes see the same Moon. Your brain decides how big it feels.").
+2. Optional viewer challenge just before it. Never both a challenge and a "comment below" question.
+3. End card (no narration): wordmark lockup, one soft logo hit, settle, loop dissolve (Phase 5).
+4. The follow ask goes into the post caption and pinned comment (Phase 10), never into the video.
+
+### Script data format (Chatterbox)
+`script.py`, one tuple per sentence: `(text, exaggeration, [key words lowercase], gap_after_seconds[, say_text])`
+- exaggeration 0.45-0.52 for explaining lines; 0.55-0.60 only for hook, twist, callback. Higher sounds like a trailer.
+- gap_after 0.12-0.30 s (0.24-0.30 only after the hook and before the payoff); the last line 0.0.
+- say_text: same words with extra punctuation when the model rushes or swallows a start ("Try it yourself! A pea, at arm's length, ...").
+- The calm voice runs about 2.6-3.0 words/s.
+- Full approved example: `examples/moon-illusion/script.py`.
+
+Plan the scene list now: one scene per sentence plus the end-card scene; for each: what is drawn, the hero object's state, camera move, transition type into it, the single label, which word triggers which event, which sound plays.
+
+---
+
+## Phase 3 - Voice (Chatterbox, calm female, GPU only, mastered)
+
+1. Reference: `<skill>/assets/voice_ref_af_heart.wav` (15 s of Kokoro af_heart reading neutral sentences, no pitch shaping). Same file every time = same narrator. Rebuild only if missing (`scripts/make_voice_ref.py` + Kokoro model files). Chatterbox's built-in default voice is male: always pass the reference.
+2. Generate in the background with Monitor (filter `^device|^pick|^WARN|^end|Traceback|Error|OutOfMemory`):
+   `cd <project> && <tools>/cb/bin/python <skill>/scripts/voice_chatterbox.py --ref <skill>/assets/voice_ref_af_heart.wav --end 57.5 > voice.log 2>&1`
+   It loads Chatterbox on CUDA, generates each sentence (cfg 0.5, temperature 0.75), transcribes every take with faster-whisper (CPU) and retries up to 5 seeds until no script word is missing, fits the track to `--end` with ffmpeg atempo (pitch unchanged), estimates word timings, writes voice.wav, tl.json, data.js. About 20-30 s per take on a GTX 1650.
+3. Read the log: `WARN sentence N still differs` -> rephrase or add say_text, then `--only N`. `WARN tempo outside 0.92-1.10` -> edit the script, never stretch harder. Calm deliveries run long: a 1.05-1.07 speed-up is fine.
+4. Master the voice: `bash <skill>/scripts/master_voice.sh` (keeps voice_raw.wav; approved result LRA 2.5 -> 1.7 LU). Note: ffmpeg `acompressor` needs LINEAR threshold/makeup values; "dB" strings silently misbehave.
+5. `python <skill>/scripts/add_endcard.py` appends the silent end-card scene (no words) to tl.json/data.js.
+6. One line to the user: sentences passed, end time, tempo.
+
+---
+
+## Phase 4 - Art direction, illustration kit and the motion language
+
+Write `art_brief.md` for the topic before any scene code (see `examples/moon-illusion/art_brief.md`): hero object, palette, light source, shape language, world/background, typography, transition plan, finish.
+
+### Palette and light (house style)
+- Night navy sky `#040812 -> #0b1630 -> #1f2650`, horizon dusk `#5a3c5e` (warm) or `#26345a` (neutral); ground `#0a0f1d -> #03050a`. For non-night topics use `bgStudio()` (navy radial + drifting dust) and the same restraint.
+- Accents, one meaning each: gold `#ffc861` (key words, measurements, emphasis), cyan `#7fd3ff` (perception, cold, signals), red `#ff6b5b` (myth, "no"), green `#5ee39b` (confirmed, "yes"), ink `#e9eff7` (text).
+- One light source per world. Objects facing it get a warm rim stroke; distant layers get haze.
+
+### Illustration kit (`engine/svg_kit.js`)
+Flat-vector, studio-clean: soft linear/radial gradients, a darker detail stroke at 40-55 % opacity, one white highlight stroke at ~35 % opacity, rounded caps, no outlines around the whole object. Rasterise at 2x the largest drawn size (`USE_SVG=[['eye',600,360],...]`). To add an object: write it as an SVG string in the kit (viewBox in object units, width/height = 2x), keep 3-4 colour stops, add the highlight stroke, test it alone in a still, then use `img(c,'name',x,y,width,alpha,rotation,anchor)`. For an object that must align to another (the pea between fingertips), draw it with your own transform anchored at the contact point (see scene 4 in the example).
+
+### World building
+- Bake static layers once in `BAKE()` (e.g. the 3-layer city: far/mid/near with gradients, rim light from the light source, deterministic lit windows) and draw them with parallax offsets. Baking keeps renders fast even with motion blur.
+- Atmospheric `haze()` between depth layers; `ground()` below the horizon so photo disks set behind the horizon instead of floating over it.
+- Photo hero objects use `photoDisk(c,key,x,y,r,{warm,sy,glow})` (glow, warm tint via `bakeTint(key,'rgb(255,222,182)')`, limb shading, screen lift so they read as luminous, not muddy).
+
+### Motion language (bang-motion laws, adapted; load `bang-motion` and run its anti-slideshow check on the plan)
+- **Video, not slides.** Every scene has a camera move (`cam(c,zoom,ox,oy,cx,cy)` easing over the scene, 3-7 %) plus object action plus ambient life (twinkling stars, water glitter, drifting dust).
+- **Entrances with secondary motion:** objects arrive with `back()` overshoot (photo prints drop and rotate in, trees and rooftops spring up with staggered delays, the hand slides in along the arm). Supporting elements follow the main one with a 0.05-0.3 s delay. Never animate everything at once.
+- **Word-synced events:** every event uses `wt(sentence,/^word/)` (case-sensitive; use `/^same/i` or the occurrence index), never hard-coded seconds.
+- **One visual thread:** the hero object recurs and closes the reel.
+- **Transitions by story role** (`TRANS[i]` = transition INTO scene i):
+  - `push` (0.55 s zoom-through: outgoing scales to 1.6 and fades, incoming grows from 0.82) when going deeper: hook -> proof, into a mechanism, into the twist.
+  - `whip` (0.42 s sideways; motion blur smears it) for a change of viewpoint.
+  - `match` (0.35 s plain dissolve) when both scenes share the world (dome -> dome, ocean Moon -> twist world, callback -> end card); nearly invisible.
+  - `cross` (0.5 s dissolve with a 3 % settle) elsewhere. At most a third of cuts are `cross`.
+- **Shot sizes change** with the story (close-up for the mechanism, wide for context).
+- **Deterministic:** every pixel is a pure function of `t` (`hash()`, never `Math.random()` or clocks).
+
+### Pro layer (engine v3, `engine/pro.js`; on by default since skill 4.1)
+Same canvas pipeline, no Blender. What it does automatically: every scene is drawn at 1.5x (`SS`) into `BIG` and scaled down (crisper lines), with a slight handheld drift (5 px, 0.17 deg, noise-driven) on every scene; fast `whip` cuts get extra directional smear; labels and section titles spring in with an overshoot. What a reel adds in `scenes.js`:
+- **Finishing pass per scene:** `POSTCFG=(si,t)=>({...})[si]||{R:0}`. `L:[x,y]` is the screen position of the world's light (window, sun; may be off-screen), `R` the god-ray strength (0.2-0.45; 0 for diagram scenes), `BLM` bloom (default 0.6; lower to 0.45 on bright skies), `CA` chromatic edge (0.010), `WARM` highlight warmth. Bloom threshold is high on purpose: a large light-pink area must not glow (the first test washed the whole frame out).
+- **3D hero objects (three.js):** load `three_classic.js` and a kit3d file (replace `<!--KIT3D-->` with `<script src="plane3d.js"></script>`). `t3init()` makes a transparent offscreen WebGL renderer with ACES tone mapping and a sunset environment map; build the object procedurally (lathe/extrude geometry, `MeshPhysicalMaterial` with clearcoat, a canvas texture for markings), render it each frame and `drawImage` it into the 2D scene. Use it where real volume and reflections sell the shot (vehicles, devices, planets, molecules); keep anatomy and diagrams in the 2D style. Test the object alone on a sheet of 5 angles before using it (the first plane had nose and tail swapped and needed a higher camera to show the wings). Add 2D contrails/glows around it, and keep it in front of other layers or well clear of them.
+- **Surface detail:** bake an organic texture once with `noise2(w,h,scale,seed)` plus faint fibres or branching vessels, and draw it over the surface with `soft-light` at about 0.5 (the first try at full strength looked blotchy); shade every cavity, channel and opening with `inset(c,pathFn,width,alpha)`; add one thin wet/specular highlight stroke to membranes and tubes; shade small parts with a dark offset copy under and a light thin copy over; particles become lit spheres with short trails and a soft glow.
+- **Depth of field by layer:** blur background layers when drawing them (`c.filter='blur(2-3px)'` on a window view or sky photo, then `'none'`), a big dark blurred foreground silhouette (16 px blur) at one corner, `bokeh(c,t,n,rgb,alpha)` specks drifting in front (alpha 0.03-0.04; higher reads as dust on the lens), clouds at two speeds (far sharp, near blurred). Never blur labels or the hero. Make full-frame backgrounds wider than the screen (the hook camera zoom exposed a dark strip on the right edge).
+- **Light:** a soft volumetric beam from the light source (gradient polygon drawn with `blur(36px)`, `lighter`) with dust motes drifting in it; bake a lit copy of illustrated characters (warm rim on the light side, cool shadow on the far side, `source-atop`).
+- **Motion:** `spr(x,freq,damp)` for springy settles, `fbm(t)` for idle drift, damped ripples on membranes after an impact (`.16*sin(d*30)*exp(-d*5)`), counters for numbers (`fmtN(2400*eo(..))`).
+- **Callouts** for naming parts: `callout(c,t,t0,ax,ay,lx,ly,text,{col,dot,size,out})`. An anchor dot pops with a spring and a ping ring, the leader line draws from anchor to label point, an underline extends and the text wipes in. Keep the label point on screen (world coordinates go through the scene camera). Use it for anatomy and part names; the bottom summary line stays a `label`.
+
+### Typography and layout
+- **Captions** (engine): Inter 700, 60 px, centred at y=330, 1-3 words per group, group fades/rises in over 0.18 s, spoken words white, upcoming words 40 % white, key words gold, a soft shadow instead of strokes, no boxes. Hidden during the end card.
+- **Section title** `eyebrow(c,text,alpha,col)`: small uppercase, 30 px, letter-spaced, a 40 px accent rule, at y=556. One per scene, only where it orients the viewer ("The camera test", "Idea one", "The honest twist").
+- **Label** `label(c,x,y,text,alpha,{dot,size,w,col,align})`: sentence case, Inter 600 (or 500 for secondary lines), ~36 px default, optional coloured dot, soft shadow. Main label in the y 1500-1700 band.
+- **Max two text tiers in the animation zone** (section title + one label; a 22-24 px source footnote at 55-65 % opacity is allowed). No chips, no pills, no progress bar, no all-caps sentences.
+- Keep important content out of the bottom 250 px and off the far right edge.
+
+### Finish (engine, automatic)
+v3 (pro.js): the scene is downscaled from 1.5x, then a WebGL2 pass adds multi-scale bloom (bright-pass at 1/4, 1/12, 1/30), optional god rays toward `POSTCFG.L`, procedural lens dirt lit by bloom and rays, a radial chromatic edge, red halation, a split-tone grade (teal shadows, warm highlights), a light filmic S-curve, saturation 1.13, a cool-top/warm-bottom tint and the vignette. Captions are drawn after the pass (always sharp), then animated grain (overlay 0.07) and 10-sample 180-degree motion blur. Layer blur filters in scenes are fine on the GPU (the depth-of-field layers above); keep them to a few large draws per frame.
+
+Why canvas + WebGL and not Blender: with the GPU flags in `rend.py` Chromium runs both canvas and WebGL on the real GPU (ANGLE-Vulkan on the GTX 1650; without them WebGL falls back to SwiftShader on the CPU). The ear-pop reel rendered at about 0.2 s/frame at MB=6 and the full 60 s at MB=10 in 4.5 minutes on 3 parallel workers. The user explicitly rejected Blender.
+
+---
+
+## Phase 5 - Build the reel
+
+1. Project files: copy `engine/core.js`, `engine/pro.js`, `engine/svg_kit.js`, `engine/three_classic.js` (and any `engine/kit3d/*.js` the reel uses), and `engine/reel.html` (replace `<!--IMAGES-->` with one `<script src="img_NAME.js"></script>` per texture and `<!--KIT3D-->` with the kit3d scripts, or remove the three_classic.js line when there is no 3D object) into the project, plus `data.js` (Phase 3), `fonts.js`, `img_*.js`. Copy `scripts/rend.py`.
+2. Write `scenes.js` (study `examples/moon-illusion/scenes.js` first). It must set:
+   - `USE_SVG=[[name,w,h],...]` (kit objects to rasterise),
+   - `BAKE=()=>{...}` (tints, baked layers),
+   - `sc[i]=(c,t,u)=>{...}` for every scene index including the end card (`c` context, `t` global seconds, `u` seconds since the scene started),
+   - `TRANS=['', ...]` (one entry per scene; index 0 unused),
+   - `POSTCFG=(si,t)=>(...)` (light position and god-ray strength per scene; see Phase 4, Pro layer).
+3. Scene recipe (what each approved scene does): background/world -> camera move -> hero object in its current state -> secondary elements entering on their words -> one label -> optional section title. A scene is also drawn as the outgoing side of the next transition, so it must look right for `u` well past its sentence.
+4. Proven scene patterns from the example: photo prints dropping in (proof by comparison), a real-photo diagram with lines that draw on (geometry), refraction rays bending with a squash arrow, a sight-line cone from eye through object to target (pea test), an idealised vs perceived shape (dome), staggered silhouettes rising (size contrast), a glittering sea under the hero (counter-example), the illustrated brain with orbiting question marks (honest twist), a tube vignette closing in (try it tonight), eye and brain small over the hook image (callback).
+5. **End card scene** (last index): the hook world; slow gold rings; `HIDDEN SCIENCE` wordmark (Inter 700, 48 px, letter-spacing easing 20 -> 11 px, gold rule growing to 360 px at y=1534, tagline "the science behind everyday things" 26 px) fading in 0.35 s after the scene starts and out about 1.1 s before the end; over the last 1.9 s ease the camera, hero position and parallax back to the exact values of `sc[0]` at t=0.02 so the engine's 0.6 s loop dissolve is seamless (no doubled outlines).
+6. `node --check scenes.js` after every edit.
+
+---
+
+## Phase 6 - Style-frame gate (before the full render)
+
+1. Render the hook sequence first (0.0, 0.5, 1.5, 2.5, 3.5, 5.0 s; see "The first 3-5 seconds" gate) and fix it until frame 0 is thumbnail-strength. Then render 3 hero stills (hook, one mechanism frame, end card) with `MB=1 python rend.py times ...` and review them like posters: one focal point, luminous hero (not muddy), readable labels, palette discipline, nothing in the bottom 250 px. Fix before building the rest.
+2. Then render 12-14 stills across all scenes just after key words; `python <skill>/scripts/review_sheet.py stills sheet.jpg s_*.jpg`; Read the sheet.
+3. Check: captions never collide with content; one text tier plus title; objects align (fingertips around the pea, arms not coming out of eyes); no label duplicates the caption; hero recognisable; every scene has motion and depth.
+4. Check one transition frame with `MB=10` to confirm motion blur and the transition style. Also check one hero still at full resolution (Read the single JPG, not only the sheet): edge strips, bloom wash-out and blotchy textures only show there.
+5. Fix, re-render only affected stills. Typical: 1-2 rounds (the approved reel needed: brighter Moon, pea grip, larger labels, removing a label that repeated the caption, re-angling the arm).
+
+---
+
+## Phase 7 - Full render (background, parallel, motion blur)
+
+```bash
+cd <project> && export MB=10 && P=<tools>/venv/bin/python && rm -f part0.mp4 part1.mp4 part2.mp4 part3.mp4 && ($P rend.py frames 0 450 part0.mp4 > r0.log 2>&1 & $P rend.py frames 450 900 part1.mp4 > r1.log 2>&1 & $P rend.py frames 900 1350 part2.mp4 > r2.log 2>&1 & $P rend.py frames 1350 1800 part3.mp4 > r3.log 2>&1; wait); cat r0.log r1.log r2.log r3.log
+```
+Run with `run_in_background: true` (timeout 3600000). Measured: v2 about 2.5 minutes on 12 cores with MB=3; v3 pro layer with GPU at MB=10 about 4.5 minutes for the ear-pop reel (3 workers, 22:05:04 -> 22:09:35). Allow up to 15 minutes on smaller machines; if the GPU is busy with another job (ACE-Step, Chatterbox), wait for it to be free first. Do the audio (Phase 8) meanwhile. Every log must print `rc 0`.
+
+---
+
+## Phase 8 - Music, sound design and mix
+
+### 8a. Score with ACE-Step 1.5 (GPU)
+1. Write a caption for the topic's mood (keep: "instrumental, no vocals", a tempo, a key, the arc "slow build that rises in the middle and resolves softly at the end"). Default caption in `score_ace.py` is the approved one.
+2. Generate (background, after the voice is done so the GPU is free):
+   ```bash
+   cd <tools>/ace/ACE-Step-1.5 && ACESTEP_DTYPE=bfloat16 ACESTEP_VAE_DTYPE=float32 PYTORCH_ALLOC_CONF=expandable_segments:True .venv/bin/python <skill>/scripts/score_ace.py "$PWD" <project>/score_out --seed 7 --dur 62
+   ```
+   GTX 1650: 36-64 s, 3.4 GB. Why these settings (all learned the hard way): float16 overflows to NaN on Turing; float32 does not fit in 4 GB; bfloat16 works for the music model; a float16 VAE decodes to a flat -1.0 signal, so the VAE runs in float32; `score_ace.py` stops the loader from downloading the unused 1.7B LM (it otherwise stalls a 3.4 GB download).
+3. `python <skill>/scripts/score_check.py <file>` must print PASS (no NaN, not flat, no clipping, no dead air). You cannot hear it: say so to the user. Optionally generate 2-3 seeds and pick the one whose per-second RMS curve best follows the story (quiet hook, build, dip before the reveal, lift, soft end).
+4. Copy the chosen file to `<project>/music.wav`. If ACE-Step cannot run, `python <skill>/scripts/score_synth.py` (set `REVEAL_SI`/`REVEAL_WORD`) and copy `music_synth.wav` to `music.wav`.
+
+### 8b. Sound effects (earshot)
+Load `earshot:earshot`. Copy `scripts/sfx_base.json` to `<project>/sfx.json`, add topic sounds named by the thing itself (approved examples in `examples/moon-illusion/sfx.json`: camera shutter, paper page, calm waves 6 s, crickets 8 s), then `<tools>/venv/bin/earshot make --spec sfx.json -o sfx`. Read every line: not `clean`, `earshot makes no X`, or a tonal figure where a texture was wanted -> fix with `--sound ID` (`earshot sounds --search WORDS`). No chimes, bells, marimba or synth notes as effects.
+
+### 8c. Mix
+Copy `scripts/mix.py` to the project; set `STOPS` (a 0.45 s music stop ending on the reveal word) and fill the CUE SHEET with one line per on-screen event (`P(name, wt(si, r'^word'), gain)` places the PEAK on the word; `R()` ends a riser on its hit; `bed()` loops ambience). Whooshes are automatic on `push`/`whip` transitions (softer on `cross`, none on `match`, read from `scenes.js`), the cold-open hit at 0.36 s, and the logo hit on the wordmark. Run it in the render venv. The full approved cue sheet is `examples/moon-illusion/mix.py`. Voice always dominant; music peak normalised to 0.162 (60 % of the original 0.27, user preference), ducked about 55 % under speech.
+
+---
+
+## Phase 9 - Finalize, verify, review
+
+1. `bash <skill>/scripts/finalize.sh "<deliverables>" <slug>` -> master `<slug>-reel.mp4` (crf 19 slow, 13 Mbps cap = at most ~100 MB, loudnorm -14.5 LUFS + limiter) and preview `<slug>-reel_share.mp4` (3 Mbps, < 30 MB).
+2. Acceptance (all must pass): h264 1080x1920 30/1, 60.000 s, AAC present; integrated loudness -15 to -14 LUFS; true peak at or below -1.5 dBFS (single-pass loudnorm alone overshot to +1.4 dBFS once; the limiter fixes it).
+3. `python <skill>/scripts/review_sheet.py video final.mp4 review.jpg` and Read it: every scene renders, captions in sync, no blank or glitched frames, transitions varied, wordmark present, last frame matches the hook.
+4. Fix and re-render only affected part files, re-concat.
+
+---
+
+## Phase 10 - Deliver
+
+1. Send the PREVIEW copy with SendUserFile (`display: render`) so it opens on phone/web (limit 30 MB); name the MASTER as the file to upload. Never lower the master's quality to fit a preview.
+2. Save next to them: `<slug>-reel_script.py`, `<slug>-reel_timeline.json`, `<slug>-reel_credits.txt` (photo credits with licence and URL; "Illustrations drawn in code"; "Voice: Chatterbox TTS (Resemble AI) cloned from a Kokoro af_heart reference; inaudible Perth watermark"; "Music: generated locally with ACE-Step 1.5 (code MIT; weights/output terms not separately stated; disclose AI music)"; "Sound effects: earshot"; fact sources).
+3. Reply with: specs line (both files, sizes, loudness, peak); story by beat with timestamps; facts checked and caveats shown; limits (stylised not photoreal, AI voice transcript-checked but not listened to, AI music checked objectively only, caption timing within phrases estimated); upload copy (title, 1-2 line caption ending with the follow ask, a pinned-comment question, 6-8 hashtags); "Sources:" list; the next idea in one line.
+
+---
+
+## Quality bar (every item comes from user feedback; never repeat these)
+- Weak or slow hook: the first 2 s carry the contradiction visually and verbally; frame 0 is a finished thumbnail-strength shot, the twist lands with an action by 2.5 s, no static second in 0-5 s (5 scored candidates, hook gate in Phase 6).
+- Narrator pausing "like thinking": gaps 0.12-0.30 s.
+- Robotic, male or inconsistent voice: Chatterbox + the fixed calm female reference, mastered.
+- Swallowed words: every take transcript-checked; never ship a WARN.
+- Cheap ending: no "Follow for more", no follow pill; callback line + wordmark + seamless loop.
+- Code-looking assets (rectangle buildings, tube arms, blob brains): use the illustration kit, baked depth layers, real photo textures.
+- Slideshow feel: varied transitions, camera moves, secondary motion, one hero thread.
+- UI clutter (chips, pills, progress bar, boxed captions): two text tiers max, calm captions.
+- Muddy hero object: photo disks need glow, light limb shading and the screen lift.
+- Flat digital finish: bloom, grade, grain, vignette, motion blur are always on.
+- Not professional enough (29 Nov 2026): the v3 pro layer is always on: GPU render at 1.5x, 10-sample blur, WebGL finishing pass, textured and recessed-shaded surfaces, layer depth of field, spring motion, callouts with leader lines, a 3D hero object where it fits.
+- Synth-loop music: ACE-Step score with a stop before the reveal.
+- Subtitles blocking content; pages instead of videos; wrong or overstated facts.
+- Preview problems: always also make the < 30 MB share copy; never downgrade the master.
+Also keep the user's style preferences from memory (for example, no em-dashes in written replies).
+
+## Timing budget (GTX 1650, 12-core machine)
+Tools check 10 s (first-ever install 15-25 min, background); research 5 min; script 5 min; voice 8-12 min (GPU, background) + mastering 1 min; art brief + scenes 25-40 min; style frames 5-10 min; render about 3-5 min at MB=10 on the GPU (background); score 2-5 min (GPU, after the voice) or first-time setup 15 min; SFX + mix 3 min; finalize + review 4 min. If a step keeps failing, stop and simplify rather than burning cycles.

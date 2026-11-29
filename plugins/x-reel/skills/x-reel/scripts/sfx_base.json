@@ -1,0 +1,11 @@
+{"sounds":[
+ {"name":"whoosh","want":"a soft whoosh for a transition","n":4},
+ {"name":"whoosh_fast","want":"a quick swish","n":2},
+ {"name":"thump","want":"a short low thump when a card appears","n":3},
+ {"name":"tick","want":"a bright dry tick","n":3},
+ {"name":"pop","want":"a soft rounded pop"},
+ {"name":"hit","want":"a heavy bag dropped"},
+ {"name":"logo","sound":"logo/bag"},
+ {"name":"riser","sound":"rise/breath","dur":1.6},
+ {"name":"glitch","want":"a glitch transition"}
+]}

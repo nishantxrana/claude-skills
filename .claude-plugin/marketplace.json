@@ -1,12 +1,19 @@
 {
   "name": "nishant-skills",
-  "owner": { "name": "Nishant Rana" },
+  "owner": {
+    "name": "Nishant Rana"
+  },
   "description": "Personal Claude Code plugins.",
   "plugins": [
     {
       "name": "resume",
       "source": "./plugins/resume",
       "description": "One-page LaTeX resume builder with ATS checks, JD tailoring and slash commands."
+    },
+    {
+      "name": "x-reel",
+      "source": "./plugins/x-reel",
+      "description": "60 s 9:16 animated science explainer reels: fact-checked script, GPU narrator, pro canvas/WebGL render with 3D hero objects, AI score, SFX, scored 3-second hook."
     }
   ]
 }
