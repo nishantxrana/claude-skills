@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<!-- Reel COVER image template (9:16, 1080x1920). Render: PAGE="cover.html?v=0" MB=1 python rend.py times 0  -> s_000.0.jpg
+     Needs in the project folder: fonts.js, core.js, pro.js, scenes.js (the reel's drawing helpers) and cover.js (this reel's COVER config).
+     Keep the three_classic.js line and fill <!--KIT3D--> only when the hero is a 3D object. Style rules: SKILL.md "Phase 9b - Cover image". -->
+<script>window.TL={total:60,sents:[{t0:0,t1:60,text:'',words:[]}]};</script>
+<script src="fonts.js"></script>
+<!--IMAGES-->
+<script src="three_classic.js"></script>
+<script src="svg_kit.js"></script><script src="core.js"></script><script src="pro.js"></script><!--KIT3D--><script src="scenes.js"></script><script src="cover.js"></script>
+<script>
+/* COVER (from cover.js): {lines:[['Line one','line two'],...variants], size:116, spot:[x,y], hero:(c)=>{}, signal:(c)=>{}, light:[x,y]}
+   ?v=N picks the headline variant. The template owns background, headline and brand mark; the reel owns hero() and signal(). */
+LOOP=false;TRANS=[''];
+const CV_=window.COVER||{},VI=+(new URLSearchParams(location.search).get('v')||0),HL=(CV_.lines||[['Headline','goes here.']])[VI]||CV_.lines[0],SP=CV_.spot||[560,1100];
+function coverBg(c){c.fillStyle='#07090d';c.fillRect(-200,-200,W+400,H+400);
+ let g=c.createRadialGradient(SP[0],SP[1],40,SP[0],SP[1],820);g.addColorStop(0,'rgba(58,66,84,.55)');g.addColorStop(.55,'rgba(24,28,38,.35)');g.addColorStop(1,'rgba(7,9,13,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+ g=c.createLinearGradient(0,1460,0,1920);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=g;c.fillRect(0,1460,W,460);
+ softShadow(c,SP[0],1520,680,64,.7)}
+sc[0]=(c,t,u)=>{coverBg(c);if(CV_.signal)CV_.signal(c);if(CV_.hero)CV_.hero(c);
+ const sz=CV_.size||116,y0=CV_.y||500;c.save();c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#f4f1ec';c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=24;
+ c.font=F(700,sz);c.letterSpacing='-3px';HL.forEach((l,i)=>c.fillText(l,540,y0+i*sz*1.12));c.restore();
+ c.save();c.textAlign='center';c.font=F(600,24);c.letterSpacing='6px';c.fillStyle='rgba(230,226,218,.55)';c.fillText('HIDDEN SCIENCE',540,1640);c.fillStyle='rgba(255,200,97,.7)';c.fillRect(510,1662,60,2);c.restore()};
+POSTCFG=()=>({L:CV_.light||[180,300],R:.12,BLM:.35,CA:.006,WARM:.8});
+boot()</script></body></html>

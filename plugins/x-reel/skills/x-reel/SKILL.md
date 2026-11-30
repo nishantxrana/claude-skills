@@ -29,6 +29,8 @@ Invoke as `/x-reel:x-reel`. This is the maintained plugin version (repo `claude-
 | `engine/three_classic.js` | three.js r169 (MIT) as a classic script (`window.THREE`), needed only for 3D hero objects. |
 | `engine/kit3d/plane3d.js` | Procedural 3D airliner (livery texture, physical materials, nav lights, strobe): `plane3d(c,x,y,w,{yaw,pitch,roll,t,key})`. The pattern to copy for other 3D hero objects. |
 | `engine/reel.html` | Page template: data.js, fonts.js, `<!--IMAGES-->` slot, three_classic.js, svg_kit.js, core.js, pro.js, `<!--KIT3D-->` slot, scenes.js, `boot()`. |
+| `engine/cover.html` | Cover image template (9:16): dark studio + spotlight, the reel's hero via `cover.js`, white headline, small brand mark. See Phase 9b. |
+| `examples/noise-cancelling-cover/` | The approved cover ("Silence is a sound."): `cover.js` (headline variants, hero + signal drawing), `hp3d.js` (3D headphones kit it uses), `reference_cover.jpg` (the approved look), `rejected_cover_colorful.jpg` (what not to do). **Look at both images before making a cover.** |
 | `examples/moon-illusion/` | The approved reel: `scenes.js` (13 scenes, every technique in use), `script.py`, `mix.py` (full cue sheet), `sfx.json`, `art_brief.md`, `reference_frames.jpg` (22-frame sheet of the final video). **Read `scenes.js` and look at `reference_frames.jpg` before writing a new reel.** |
 | `examples/ear-pop/` | The first reel on the v3 pro engine ("Why do your ears pop on a plane?"): `scenes.js` (shared ear-world cross-section with tissue texture, `inset()` shading, callouts, the 3D plane, cabin depth of field, light beam, `POSTCFG`), `script.py`, `mix.py`, `sfx.json`, `art_brief.md`, `reference_frames.jpg`, `svg_kit.js` (the kit plus the reel's `head` profile and `plane` drawings). **Read it for every pro-layer technique.** |
 | `scripts/voice_chatterbox.py` | GPU-only Chatterbox narration with per-sentence emotion, Whisper transcript check + retries, tempo fit, word timings -> voice.wav, tl.json, data.js. |
@@ -287,9 +289,30 @@ Copy `scripts/mix.py` to the project; set `STOPS` (a 0.45 s music stop ending on
 
 ---
 
+## Phase 9b - Cover image (every reel)
+
+Every reel also gets a cover image (the thumbnail chosen when uploading): 1080x1920 JPG, `<slug>-reel_cover.jpg`, saved next to the master. The approved look (30 Nov 2026) is `examples/noise-cancelling-cover/reference_cover.jpg`; a colourful neon version with an equation title, glow rings and extra labels was rejected as "too colourful, not professional" (`rejected_cover_colorful.jpg`).
+
+**Style rules (professional, minimal, clickable):**
+- One focal point: the reel's hero object as a product shot (3D object or the best illustration), centred, on a near-black studio background with one soft spotlight and a floor shadow. No bokeh, rings, god-ray drama, callouts or labels.
+- At most one accent colour, and only if it comes from the object itself (the gold ring on the headphones). Everything else is white, grey or black.
+- Show the science without words in one simple white graphic around the hero (for the headphones: one thin line, wavy before the ear cup, dead flat after it). Optional; skip it if it doesn't read instantly.
+- Headline: 2-5 words in two short lines, Inter 700 white, about 110-120 px, tight letter-spacing. A contradiction or curiosity gap that the video answers ("Silence is a sound."). Never the full question, never all caps, never multiple colours.
+- Only other text: the small low-contrast `HIDDEN SCIENCE` mark at y about 1640 (the template draws it).
+- Headline and hero inside the centre area (y about 420-1500) so the profile-grid crop keeps them; nothing important in the bottom 280 px or near the right edge (the platform buttons sit there).
+- Remove anything that makes the object look cute (dots that read as eyes, faces).
+
+**How to build it:**
+1. Write 3 headline candidates; pick the one with the strongest contradiction in the fewest words.
+2. In the project folder, copy `<skill>/engine/cover.html` to `cover.html` (replace `<!--KIT3D-->` with the reel's 3D kit script, or remove the three_classic.js line; replace `<!--IMAGES-->` with the `img_*.js` lines the hero needs). Write `cover.js` with `window.COVER={lines:[[...],[...],[...]], size, y, spot:[x,y], light:[x,y], hero:c=>{...}, signal:c=>{...}}`, reusing the reel's own drawing functions from `scenes.js` (copy `examples/noise-cancelling-cover/cover.js` as the pattern).
+3. Render each variant: `PAGE="cover.html?v=0" MB=1 <tools>/venv/bin/python rend.py times 0 && mv s_000.0.jpg cover_0.jpg` (v=1, v=2 likewise), make a sheet with `review_sheet.py stills`, Read it, pick one, then Read the chosen JPG at full size and check: headline not overlapped by the hero, hero clear at thumbnail size, no cute or cluttered details, palette discipline.
+4. Save the chosen one as `<slug>-reel_cover.jpg` next to the master; keep the other variants with the working files.
+
+---
+
 ## Phase 10 - Deliver
 
-1. Send the PREVIEW copy with SendUserFile (`display: render`) so it opens on phone/web (limit 30 MB); name the MASTER as the file to upload. Never lower the master's quality to fit a preview.
+1. Send the PREVIEW copy with SendUserFile (`display: render`) so it opens on phone/web (limit 30 MB); name the MASTER as the file to upload. Never lower the master's quality to fit a preview. Also send the cover image (Phase 9b) and say it is the thumbnail to choose when uploading.
 2. Save next to them: `<slug>-reel_script.py`, `<slug>-reel_timeline.json`, `<slug>-reel_credits.txt` (photo credits with licence and URL; "Illustrations drawn in code"; "Voice: Chatterbox TTS (Resemble AI) cloned from a Kokoro af_heart reference; inaudible Perth watermark"; "Music: generated locally with ACE-Step 1.5 (code MIT; weights/output terms not separately stated; disclose AI music)"; "Sound effects: earshot"; fact sources).
 3. Reply with: specs line (both files, sizes, loudness, peak); story by beat with timestamps; facts checked and caveats shown; limits (stylised not photoreal, AI voice transcript-checked but not listened to, AI music checked objectively only, caption timing within phrases estimated); upload copy (title, 1-2 line caption ending with the follow ask, a pinned-comment question, 6-8 hashtags); "Sources:" list; the next idea in one line.
 
