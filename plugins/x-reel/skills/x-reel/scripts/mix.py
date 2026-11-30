@@ -82,10 +82,23 @@ if have('logo'): P('logo', S[-1]['t0']+.4, .9)
 # ---------------- MIX ----------------
 vv = voice/np.max(np.abs(voice))*.92
 e = np.convolve(np.abs(vv), np.ones(int(.2*sr))/int(.2*sr), 'same'); duck = 1-.55*np.clip(e/.05, 0, 1)
-m = mus*duck; m = m/np.max(np.abs(m))*.162   # music peak: 60% of the old .27 (user preference, 2026-11-23)
+# Background levels (user preference, 1 Dec 2026): music, SFX and ambience all at 60 % of the 4.2 levels
+# (music peak .162 -> .097, SFX bus .6 -> .36, beds .12 -> .072). Never raise these.
+m = mus*duck; m = m/np.max(np.abs(m))*.097
+# Music leveller: ACE scores swell (the cat-eyes score jumped 10-15 dB mid-reel). Pull any passage louder than
+# 1.5 dB over the music's typical level back down (2 s window, smooth gain; result within about 3 dB); quiet passages untouched.
+# Runs AFTER the peak normalisation, so nothing is raised back up.
+W2 = int(2.0*sr); ms = np.sqrt(np.convolve(m**2, np.ones(W2)/W2, 'same'))+1e-9
+MREF = np.median(ms[ms > np.max(ms)*.03])*10**(1.5/20)
+g = np.minimum(1.0, MREF/ms); g = np.convolve(g, np.ones(int(.8*sr))/int(.8*sr), 'same'); m = m*g
+ms2 = np.sqrt(np.convolve(m**2, np.ones(W2)/W2, 'same'))
+print('music leveller: max cut %.1f dB, loudest 2 s now %+.1f dB vs typical' % (20*np.log10(g.min()), 20*np.log10(ms2.max()/(MREF/10**(1.5/20)))))
 sx = sfx/max(1e-9, np.max(np.abs(sfx)))*.5
-bd = beds/max(1e-9, np.max(np.abs(beds)))*.12*duck
-mix = vv+m+sx*.6+bd
+bd = beds/max(1e-9, np.max(np.abs(beds)))*.072*duck
+mix = vv+m+sx*.36+bd
+_mt = pyln.Meter(sr); _vb = _mt.integrated_loudness(vv)-_mt.integrated_loudness(m+sx*.36+bd)
+print('voice over background %.1f dB (approved 18.8; keep >= 17)' % _vb)
+if _vb < 17: print('WARN voice over background below 17 dB: lower the loud SFX gains in the cue sheet', flush=True)
 f = np.ones(n); f[-int(.6*sr):] = np.linspace(1, 0, int(.6*sr)); mix *= f
 mt = pyln.Meter(sr); L0 = mt.integrated_loudness(mix); mix = pyln.normalize.loudness(mix, L0, -16.0)
 pk = np.max(np.abs(mix))

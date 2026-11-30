@@ -1,7 +1,7 @@
 {
   "name": "x-reel",
-  "version": "4.2.0",
-  "description": "X-Reel: make a studio-quality, upload-ready 60s 9:16 animated science/tech explainer reel (MP4): fact-checked hook-buildup-payoff script, calm female Chatterbox narrator (GPU, transcript-checked, mastered), illustration kit + real CC0/NASA textures, parallax worlds, varied transitions, motion blur, bloom/grade/grain finish, AI-scored music (ACE-Step on GPU), earshot sound effects, calm word-synced captions and a looping wordmark end card. Since 4.1: GPU-rendered pro finish (1.5x supersampling, 10-sample motion blur, WebGL bloom/god rays/grade), optional three.js 3D hero objects, textured surfaces, layer depth of field, spring motion, animated callouts, and a scored, gated 3-second hook.",
+  "version": "4.3.0",
+  "description": "X-Reel: make a studio-quality, upload-ready 60s 9:16 animated science/tech explainer reel (MP4): fact-checked hook-buildup-payoff script, expressive female Chatterbox narrator (Ruth reference, GPU, transcript-checked, gently mastered), illustration kit + real CC0/NASA textures, parallax worlds, varied transitions, motion blur, bloom/grade/grain finish, AI-scored music (ACE-Step on GPU), earshot sound effects, calm word-synced captions and a looping wordmark end card. Since 4.1: GPU-rendered pro finish (1.5x supersampling, 10-sample motion blur, WebGL bloom/god rays/grade), optional three.js 3D hero objects, textured surfaces, layer depth of field, spring motion, animated callouts, and a scored, gated 3-second hook.",
   "author": {
     "name": "Nishant Rana"
   },

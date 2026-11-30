@@ -1,13 +1,16 @@
-"""Narration for a science reel with Chatterbox TTS (GPU only), cloned from a calm female reference.
+"""Narration for a science reel with Chatterbox TTS (GPU only), cloned from the channel's female narrator reference.
 
 Run inside the Chatterbox venv from the project folder:
-    <cb-venv>/bin/python voice_chatterbox.py --ref <skill>/assets/voice_ref_af_heart.wav [--end 57.0]
+    <cb-venv>/bin/python voice_chatterbox.py [--ref <skill>/assets/voice_ref_ruth.wav] [--end 57.5]
+--ref defaults to assets/voice_ref_ruth.wav (Ruth Golding, LibriVox public domain; approved 1 Dec 2026).
+Expressive settings (approved 1 Dec 2026): cfg 0.3, temperature 0.8; up to --takes takes per sentence, stopping after
+--clean clean takes, and the clean take with the most pitch movement wins (livelier read, still word-perfect).
 Reads script.py (SC list) from the current folder. Writes voice.wav, tl.json, data.js and takes/ (every take + picks).
 
 SC format, one tuple per sentence:
     (text, exaggeration, [key words lowercase], gap_after_seconds[, say_text])
   text         what the captions show (and what the transcript is checked against)
-  exaggeration 0.45-0.60 calm explainer range; 0.55-0.60 only for hook / twist / CTA lines
+  exaggeration 0.60-0.66 explaining lines; 0.68-0.72 reveals and numbers; 0.75-0.80 hook, twist, callback
   key words    gold caption highlight + small loudness lift
   gap_after    0.12-0.30 s (0.24-0.30 only after the hook and before the payoff)
   say_text     optional: what Chatterbox is asked to say, when punctuation helps delivery
@@ -18,9 +21,13 @@ os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
 import numpy as np, soundfile as sf, torch, librosa
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--ref', required=True, help='reference voice wav (10-20 s, clean, calm)')
+ap.add_argument('--ref', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'voice_ref_ruth.wav'),
+                help='reference voice wav (10-20 s, clean, expressive narration); default: the channel narrator (Ruth)')
 ap.add_argument('--end', type=float, default=57.0, help='target time (s) when speech ends')
 ap.add_argument('--takes', type=int, default=5, help='max takes per sentence')
+ap.add_argument('--clean', type=int, default=3, help='stop after this many clean takes, then keep the most expressive one')
+ap.add_argument('--cfg', type=float, default=.3, help='cfg weight (0.3: expressive pacing; 0.5 was the old calm setting)')
+ap.add_argument('--temp', type=float, default=.8, help='sampling temperature')
 ap.add_argument('--only', type=str, default='', help='comma list of sentence indexes to regenerate (others reuse takes/pickNN.wav)')
 ap.add_argument('--assemble-only', action='store_true')
 a = ap.parse_args()
@@ -59,35 +66,44 @@ def trim(w, sr):
     idx = np.where(np.abs(w) > .012*np.abs(w).max()/.9)[0]
     return w[max(0, idx[0]-int(.015*sr)): idx[-1]+int(.05*sr)]
 
+def expressiveness(w, sr):
+    """Pitch movement in semitones (std of f0 around its median); higher = livelier delivery."""
+    f0, vf, _ = librosa.pyin(w.astype('float32'), fmin=110, fmax=500, sr=sr, frame_length=1024, hop_length=240)
+    v = f0[vf & np.isfinite(f0)]
+    return float(np.std(12*np.log2(v/np.median(v)))) if len(v) > 20 else 0.0
+
 SR = 24000
 if not a.assemble_only:
     assert torch.cuda.is_available(), 'CUDA GPU not available: refusing to run Chatterbox on CPU'
     from chatterbox.tts import ChatterboxTTS
     from faster_whisper import WhisperModel
-    print('device cuda', torch.cuda.get_device_name(0), flush=True)
+    print('device cuda', torch.cuda.get_device_name(0), '| ref', os.path.basename(a.ref), flush=True)
     m = ChatterboxTTS.from_pretrained(device='cuda'); SR = m.sr
     m.prepare_conditionals(a.ref, exaggeration=0.5)
     asr = WhisperModel('small.en', device='cpu', compute_type='int8')   # CPU keeps the 4 GB GPU free for TTS
     only = {int(x) for x in a.only.split(',') if x.strip()}
     for i, row in enumerate(SC):
         if only and i not in only: continue
-        text, ex = row[0], row[1]; say = row[4] if len(row) > 4 else text; best = None
+        text, ex = row[0], row[1]; say = row[4] if len(row) > 4 else text; cands = []
         for k in range(a.takes):
             torch.manual_seed(1000+i*17+k)
             with torch.inference_mode():
-                w = m.generate(say, audio_prompt_path=a.ref, exaggeration=ex, cfg_weight=.5, temperature=.75).squeeze().cpu().numpy()
+                w = m.generate(say, audio_prompt_path=a.ref, exaggeration=ex, cfg_weight=a.cfg, temperature=a.temp).squeeze().cpu().numpy()
             w = trim(w, SR); d = len(w)/SR; wps = len(text.split())/d
             segs, _ = asr.transcribe(librosa.resample(w, orig_sr=SR, target_sr=16000), beam_size=5, language='en')
             heard = ' '.join(s.text.strip() for s in segs)
             miss = [x for x in norm(text) if x not in norm(heard) and x not in NUMWORDS]
             extra = len(norm(heard)) - len(norm(text))
             score = len(miss)*3 + max(0, extra-1)*2 + (0 if 2.0 < wps < 4.0 else 3)
+            ev = expressiveness(w, SR)
             sf.write(f'takes/s{i:02d}_{k}.wav', w, SR)
-            print(i, k, f'{d:.2f}s wps {wps:.2f} miss {miss} extra {extra} | {heard}', flush=True)
-            if best is None or score < best[0]: best = (score, w, k, heard)
-            if score == 0: break
+            print(i, k, f'{d:.2f}s wps {wps:.2f} expr {ev:.2f} miss {miss} extra {extra} | {heard}', flush=True)
+            cands.append((score, -ev, k, w, heard))
+            if sum(1 for c in cands if c[0] == 0) >= a.clean: break
+        best = sorted(cands, key=lambda c: (c[0], c[1]))[0]
+        best = (best[0], best[3], best[2], best[4], -best[1])
         sf.write(f'takes/pick{i:02d}.wav', best[1], SR)
-        print('pick', i, 'take', best[2], 'score', best[0], flush=True)
+        print('pick', i, 'take', best[2], 'score', best[0], 'expr %.2f' % best[4], flush=True)
         if best[0] > 0: print('WARN sentence', i, 'still differs from script:', best[3], flush=True)
 
 # ---- assemble: fit speech to the target end with a gentle tempo change (pitch unchanged) ----
@@ -97,9 +113,9 @@ for i in range(len(SC)):
 gaps = sum(r[3] for r in SC[:-1]); speech = sum(len(w) for w in ws)/SR
 fac = speech/(a.end-gaps)
 print(f'speech {speech:.2f}s + gaps {gaps:.2f}s; tempo {fac:.3f}', flush=True)
-if fac > 1.10 or fac < 0.92:
-    print('WARN tempo outside 0.92-1.10: shorten or lengthen the script instead of stretching further', flush=True)
-fac = min(1.10, max(0.92, fac))
+if fac > 1.12 or fac < 0.92:
+    print('WARN tempo outside 0.92-1.12: shorten or lengthen the script instead of stretching further', flush=True)
+fac = min(1.12, max(0.92, fac))
 if abs(fac-1) > 0.005:
     out = []
     for i, w in enumerate(ws):

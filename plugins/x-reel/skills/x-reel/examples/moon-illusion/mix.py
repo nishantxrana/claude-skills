@@ -1,3 +1,5 @@
+# HISTORICAL EXAMPLE (x-reel 4.3): copy only the STOPS and CUE SHEET lines from here. Its background levels are the old, louder ones;
+# always start from scripts/mix.py (music .097, SFX .36, beds .072, music leveller).
 """Music bed (synthesized) + earshot SFX placed on word timings + voice -> mix.wav (stereo 44.1 kHz, ~-16 LUFS).
 Run in the render venv from the project folder after voice (tl.json, voice.wav) and sfx/ (earshot) exist.
 Edit only the CHORDS / SCALE lines and the CUE SHEET block for each topic."""

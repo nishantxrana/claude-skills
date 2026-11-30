@@ -1,3 +1,4 @@
+# HISTORICAL EXAMPLE (x-reel 4.3): exaggeration values here are the old calm ones; new scripts use 0.60-0.80 (SKILL.md, Script data format).
 # Approved Moon-illusion narration (Chatterbox calm female). Format: (text, exaggeration, [key words], gap_after[, say_text])
 SC=[
 ("That giant Moon on the horizon? It isn't bigger. Your brain is... inflating it.",0.58,["isn't","inflating"],0.24),

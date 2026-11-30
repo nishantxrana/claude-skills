@@ -1,4 +1,4 @@
-"""Rebuild the calm female reference clip (only needed if assets/voice_ref_af_heart.wav is missing).
+"""Rebuild the OLD fallback reference clip assets/voice_ref_af_heart.wav (since 4.3 the narrator is assets/voice_ref_ruth.wav).
 Kokoro af_heart (Apache 2.0), plain delivery, no pitch shaping, ~15 s. Run in the render venv:
     <venv>/bin/python make_voice_ref.py <kokoro-dir-with-model.onnx-and-voices.bin> <out.wav>"""
 import sys, numpy as np, soundfile as sf

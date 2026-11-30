@@ -1,6 +1,6 @@
 ---
 name: "x-reel"
-description: "X-Reel: make a studio-quality, upload-ready 60s 9:16 animated science/tech explainer reel (MP4): fact-checked hook-buildup-payoff script, calm female Chatterbox narrator (GPU, transcript-checked, mastered), illustration kit + real CC0/NASA textures, parallax worlds, varied transitions, motion blur, bloom/grade/grain finish, AI-scored music (ACE-Step on GPU), earshot sound effects, calm word-synced captions and a looping wordmark end card. Since 4.1: GPU-rendered pro finish (1.5x supersampling, 10-sample motion blur, WebGL bloom/god rays/grade), optional three.js 3D hero objects, textured surfaces, layer depth of field, spring motion, animated callouts, and a scored, gated 3-second hook."
+description: "X-Reel: make a studio-quality, upload-ready 60s 9:16 animated science/tech explainer reel (MP4): fact-checked hook-buildup-payoff script, expressive female Chatterbox narrator (Ruth reference, GPU, transcript-checked, gently mastered), illustration kit + real CC0/NASA textures, parallax worlds, varied transitions, motion blur, bloom/grade/grain finish, AI-scored music (ACE-Step on GPU), earshot sound effects, calm word-synced captions and a looping wordmark end card. Since 4.1: GPU-rendered pro finish (1.5x supersampling, 10-sample motion blur, WebGL bloom/god rays/grade), optional three.js 3D hero objects, textured surfaces, layer depth of field, spring motion, animated callouts, and a scored, gated 3-second hook."
 ---
 
 # X-Reel (science reel maker: v2 studio pipeline + v3 "pro" render engine, plugin 4.1)
@@ -9,15 +9,15 @@ Produces one finished vertical reel (Instagram Reels / YouTube Shorts / Facebook
 
 **Output spec (always):** MP4, H.264 + AAC, 1080x1920, 30 fps, exactly 60.0 s, integrated loudness about -14.5 LUFS, true peak at or below -1.5 dBFS. The upload MASTER is encoded at crf 19 (preset slow) / 13 Mbps cap (size set by crf, at most about 100 MB). A separate preview copy under 30 MB is made only for viewing in the app; the master is never reduced to fit a preview limit.
 
-**The look in one paragraph:** a dark navy cinematic world with one light source, real photo textures (CC0 / NASA) for the hero object, a flat-vector illustration kit (soft gradients, rim light, one highlight stroke), depth layers with haze and out-of-focus background and foreground layers, a 3D-rendered hero object where it helps (three.js, lit by an environment), textured and recessed-shaded surfaces, a camera that moves inside each scene with a slight handheld drift, cuts that change with the story (zoom-through, whip, match, cross), 10-sample motion blur, multi-scale bloom, god rays from the world's light source, lens dirt, a slight chromatic edge, a split-tone filmic grade (cool shadows, warm highlights), animated film grain, calm captions (white, key words gold, no boxes), small uppercase section titles with a gold rule, sentence-case labels with a coloured dot that spring in, anatomy/part callouts with a leader line that draws on, an AI-generated documentary score that drops out before the reveal, earshot sound effects on every on-screen event, a mastered calm female voice, and an ending that lands on a quotable callback, a wordmark sting and a seamless loop back into the hook.
+**The look in one paragraph:** a dark navy cinematic world with one light source, real photo textures (CC0 / NASA) for the hero object, a flat-vector illustration kit (soft gradients, rim light, one highlight stroke), depth layers with haze and out-of-focus background and foreground layers, a 3D-rendered hero object where it helps (three.js, lit by an environment), textured and recessed-shaded surfaces, a camera that moves inside each scene with a slight handheld drift, cuts that change with the story (zoom-through, whip, match, cross), 10-sample motion blur, multi-scale bloom, god rays from the world's light source, lens dirt, a slight chromatic edge, a split-tone filmic grade (cool shadows, warm highlights), animated film grain, calm captions (white, key words gold, no boxes), small uppercase section titles with a gold rule, sentence-case labels with a coloured dot that spring in, anatomy/part callouts with a leader line that draws on, an AI-generated documentary score that drops out before the reveal, earshot sound effects on every on-screen event, an expressive female storyteller voice (gently mastered), and an ending that lands on a quotable callback, a wordmark sting and a seamless loop back into the hook.
 
 Invoke as `/x-reel:x-reel`. This is the maintained plugin version (repo `claude-skills`, `plugins/x-reel`) of the earlier `science-reel-maker` skill; `<skill>` below means this skill's folder.
 
 ## Standing user preferences (permanent; apply to every reel)
-1. **Narrator voice and ending.** A calm female narrator: Chatterbox cloned from `assets/voice_ref_af_heart.wav`, always run on the GPU, never on CPU. Chatterbox's default (male) voice was rejected. No spoken "Follow for more" and no follow button or pill in the video: end on the callback line, the wordmark end card and a seamless loop; the follow ask goes in the post caption.
+1. **Narrator voice and ending.** An expressive female storyteller narrator: Chatterbox cloned from `assets/voice_ref_ruth.wav` (Ruth Golding, LibriVox public domain; chosen 1 Dec 2026 over the flat Kokoro `voice_ref_af_heart.wav`, which is kept only as a fallback), with the expressive settings of Phase 3, always run on the GPU, never on CPU. Chatterbox's default (male) voice was rejected; never use a male voice. No spoken "Follow for more" and no follow button or pill in the video: end on the callback line, the wordmark end card and a seamless loop; the follow ask goes in the post caption.
 2. **Delivery files.** The full-quality master (up to about 100 MB; never capped lower) is always the file to upload and is never reduced in quality to fit a size limit. Make a separate preview copy under 30 MB only for viewing on phone/web (the in-app viewer refuses larger files), and name both files in the reply, saying clearly which one to upload.
 3. **Tools location.** All reel tools and models live permanently in `~/reel-tools` (about 21 GB: render, voice and music environments, fonts). Every reel starts with `tools_check.sh`; nothing is installed into the session scratchpad or other temporary folders. If the tools are not found there (or parts are missing), ask the user whether to set them up for this system before installing anything (see Phase 0 step 5).
-4. **Music level.** Background music peaks at 60 % of the original level (`mix.py`: music peak 0.162 instead of 0.27). Ducking under the voice (about 55 %) and the short music stop before the reveal stay as they are.
+4. **Background level (music, SFX, ambience).** Since 1 Dec 2026 all three sit at 60 % of the 4.2 levels: music peak 0.097 (was 0.162; originally 0.27), SFX bus 0.36 (was 0.6), ambience beds 0.072 (was 0.12). A music leveller in `mix.py` pulls any swell of the score back down (target 1.5 dB over its typical level; after smoothing the loudest 2 s measured +2.9 dB, against +10-15 dB before), so no passage gets loud (the cat-eyes score swelled 10-15 dB at 19-30 s). Approved result: voice 18.8 dB over the whole background. Never go louder than this: no raising these numbers, no turning the leveller off, and `mix.py` warns if the voice is less than 17 dB over the background. Ducking under the voice (about 55 %) and the short music stop before the reveal stay as they are.
 
 ## What is bundled (`<skill>` = this skill's base directory)
 
@@ -33,19 +33,20 @@ Invoke as `/x-reel:x-reel`. This is the maintained plugin version (repo `claude-
 | `examples/noise-cancelling-cover/` | The approved cover ("Silence is a sound."): `cover.js` (headline variants, hero + signal drawing), `hp3d.js` (3D headphones kit it uses), `reference_cover.jpg` (the approved look), `rejected_cover_colorful.jpg` (what not to do). **Look at both images before making a cover.** |
 | `examples/moon-illusion/` | The approved reel: `scenes.js` (13 scenes, every technique in use), `script.py`, `mix.py` (full cue sheet), `sfx.json`, `art_brief.md`, `reference_frames.jpg` (22-frame sheet of the final video). **Read `scenes.js` and look at `reference_frames.jpg` before writing a new reel.** |
 | `examples/ear-pop/` | The first reel on the v3 pro engine ("Why do your ears pop on a plane?"): `scenes.js` (shared ear-world cross-section with tissue texture, `inset()` shading, callouts, the 3D plane, cabin depth of field, light beam, `POSTCFG`), `script.py`, `mix.py`, `sfx.json`, `art_brief.md`, `reference_frames.jpg`, `svg_kit.js` (the kit plus the reel's `head` profile and `plane` drawings). **Read it for every pro-layer technique.** |
-| `scripts/voice_chatterbox.py` | GPU-only Chatterbox narration with per-sentence emotion, Whisper transcript check + retries, tempo fit, word timings -> voice.wav, tl.json, data.js. |
+| `scripts/voice_chatterbox.py` | GPU-only Chatterbox narration (default reference: Ruth) with per-sentence emotion, expressive settings (cfg 0.3, temperature 0.8), Whisper transcript check, up to 3 clean takes per sentence with the most expressive one kept (pitch movement), tempo fit, word timings -> voice.wav, tl.json, data.js. |
 | `scripts/add_endcard.py` | Appends the silent end-card scene to the timeline. |
-| `scripts/master_voice.sh` | Voice mastering chain (EQ, compression, de-ess, limiter). |
+| `scripts/master_voice.sh` | Gentle voice mastering chain (EQ, 2:1 compression that keeps the emotion, de-ess, faint early reflections, limiter). |
 | `scripts/tools_check.sh` | Checks/installs the permanent tool home `~/reel-tools` (render, voice, music envs, Kokoro files, fonts, GPU). |
 | `scripts/ace_setup.sh`, `scripts/score_ace.py`, `scripts/score_check.py` | ACE-Step 1.5 music: install + patches for 4 GB pre-Ampere GPUs, generation, objective sanity check. |
 | `scripts/score_synth.py` | Fallback score arranged in code to the story beats (only if ACE-Step is unavailable). |
-| `scripts/mix.py`, `scripts/sfx_base.json` | Mix template (score or synth bed, earshot SFX placed by peak, ducking, music stop) and the base earshot spec. |
+| `scripts/mix.py`, `scripts/sfx_base.json` | Mix template (score or synth bed, earshot SFX placed by peak, ducking, music stop, background at 60 %, music leveller, voice-over-background check) and the base earshot spec. |
 | `scripts/gpu_check.py` | Shows which GPU headless Chromium renders on (Vulkan / EGL / software) with a quick benchmark. Run once per machine. |
 | `scripts/rend.py` | Playwright renderer on the GPU (ANGLE-Vulkan; `GPU=0` for software): stills or encoded frame ranges, `MB` env = motion-blur samples (default 10), `PAGE` env = page, JPEG 0.96. |
 | `scripts/embed_assets.py` | Embeds Inter fonts and images as data URLs (no canvas tainting). |
 | `scripts/finalize.sh` | Concat, mux, master encode, preview copy, checks, copy to deliverables. |
 | `scripts/review_sheet.py` | Contact sheets for stills or the finished video. |
-| `assets/voice_ref_af_heart.wav` | The channel narrator's reference voice (never change unless the user asks). |
+| `assets/voice_ref_ruth.wav` | The channel narrator's reference voice (never change unless the user asks): 15.5 s of Ruth Golding narrating, from LibriVox "The Adventures of Sherlock Holmes (Version 2)" (public domain), `adventuresholmes_03_doyle_64kb.mp3` 542.2-557.7 s (https://archive.org/details/adventures_sherlock_holmes_rg_librivox), mono 24 kHz, highpass 70 Hz + light `afftdn` denoise. Picked by measurement from 5 top LibriVox female narrators (most pitch movement in a narration-only clip, cleanest recording) and approved by ear. |
+| `assets/voice_ref_af_heart.wav` | The old flat Kokoro af_heart reference (4.2 and earlier). Fallback only. |
 
 ## Companion skills (load with the Skill tool at the phase named)
 - `openverse:openverse` (Phase 1b): real CC0 / public-domain photo textures. Fallback: Wikimedia/NASA direct, or draw it.
@@ -102,7 +103,7 @@ Decide which 1-3 objects should be real photos (the hero object almost always: t
 
 ## Phase 2 - Script (Hook -> Build-up -> Payoff)
 
-Target 145-160 spoken words, 11-13 sentences, speech ending at 56.5-58 s, then a 2-3 s silent end card.
+Target 130-145 spoken words, 11-13 sentences, speech ending at 56.5-58 s, then a 2-3 s silent end card. (The Ruth narrator reads about 2.3-2.5 words/s naturally; more than ~145 words forces a speed-up above 1.12.)
 
 ### Structure and timing
 | Time | Beat | Job |
@@ -148,24 +149,24 @@ Most viewers leave in the first 3 s, so the hook gets more effort than any other
 
 ### Script data format (Chatterbox)
 `script.py`, one tuple per sentence: `(text, exaggeration, [key words lowercase], gap_after_seconds[, say_text])`
-- exaggeration 0.45-0.52 for explaining lines; 0.55-0.60 only for hook, twist, callback. Higher sounds like a trailer.
+- exaggeration 0.60-0.66 for explaining lines; 0.68-0.72 for reveals and numbers; 0.75-0.80 for hook, twist and callback (approved on the cat-eyes voice test with cfg 0.3). Above 0.85 sounds like a trailer.
 - gap_after 0.12-0.30 s (0.24-0.30 only after the hook and before the payoff); the last line 0.0.
-- say_text: same words with extra punctuation when the model rushes or swallows a start ("Try it yourself! A pea, at arm's length, ...").
-- The calm voice runs about 2.6-3.0 words/s.
-- Full approved example: `examples/moon-illusion/script.py`.
+- say_text: same words with extra punctuation when the model rushes or swallows a start ("Try it yourself! A pea, at arm's length, ..."). Use it for feeling too: "..." before a reveal word, "!" on a surprise ("It isn't theirs!"), commas where a storyteller would breathe. Captions always show `text`.
+- The Ruth voice runs about 2.3-2.5 words/s before the tempo fit.
+- Full approved example: `examples/moon-illusion/script.py` (its exaggeration values are the old calm ones; use the ranges above).
 
 Plan the scene list now: one scene per sentence plus the end-card scene; for each: what is drawn, the hero object's state, camera move, transition type into it, the single label, which word triggers which event, which sound plays.
 
 ---
 
-## Phase 3 - Voice (Chatterbox, calm female, GPU only, mastered)
+## Phase 3 - Voice (Chatterbox, expressive female narrator, GPU only, gently mastered)
 
-1. Reference: `<skill>/assets/voice_ref_af_heart.wav` (15 s of Kokoro af_heart reading neutral sentences, no pitch shaping). Same file every time = same narrator. Rebuild only if missing (`scripts/make_voice_ref.py` + Kokoro model files). Chatterbox's built-in default voice is male: always pass the reference.
+1. Reference: `<skill>/assets/voice_ref_ruth.wav` (the default of `voice_chatterbox.py`; see the asset table for its source). Same file every time = same narrator. Chatterbox copies the reference's delivery as well as its timbre: a flat reference (the old Kokoro af_heart clip) caps the emotion whatever the settings, which is why it was replaced. Chatterbox's built-in default voice is male: never run without a reference.
 2. Generate in the background with Monitor (filter `^device|^pick|^WARN|^end|Traceback|Error|OutOfMemory`):
-   `cd <project> && <tools>/cb/bin/python <skill>/scripts/voice_chatterbox.py --ref <skill>/assets/voice_ref_af_heart.wav --end 57.5 > voice.log 2>&1`
-   It loads Chatterbox on CUDA, generates each sentence (cfg 0.5, temperature 0.75), transcribes every take with faster-whisper (CPU) and retries up to 5 seeds until no script word is missing, fits the track to `--end` with ffmpeg atempo (pitch unchanged), estimates word timings, writes voice.wav, tl.json, data.js. About 20-30 s per take on a GTX 1650.
-3. Read the log: `WARN sentence N still differs` -> rephrase or add say_text, then `--only N`. `WARN tempo outside 0.92-1.10` -> edit the script, never stretch harder. Calm deliveries run long: a 1.05-1.07 speed-up is fine.
-4. Master the voice: `bash <skill>/scripts/master_voice.sh` (keeps voice_raw.wav; approved result LRA 2.5 -> 1.7 LU). Note: ffmpeg `acompressor` needs LINEAR threshold/makeup values; "dB" strings silently misbehave.
+   `cd <project> && <tools>/cb/bin/python <skill>/scripts/voice_chatterbox.py --end 57.5 > voice.log 2>&1`
+   It loads Chatterbox on CUDA with the Ruth reference, generates each sentence (cfg 0.3, temperature 0.8: lower cfg balances the faster pace that higher exaggeration brings), transcribes every take with faster-whisper (CPU), keeps generating (up to 5 seeds) until it has 3 word-perfect takes, and keeps the clean take with the most pitch movement (`expr` in the log, semitones; the old voice measured about 3, the approved Ruth takes 4-7). Then it fits the track to `--end` with ffmpeg atempo (pitch unchanged), estimates word timings, writes voice.wav, tl.json, data.js. About 20-30 s per take on a GTX 1650 (12 sentences: about 15-25 min).
+3. Read the log: `WARN sentence N still differs` -> rephrase or add say_text, then `--only N`. `WARN tempo outside 0.92-1.12` -> edit the script (usually: cut words), never stretch harder. The storyteller delivery runs long: a 1.05-1.10 speed-up is normal.
+4. Master the voice: `bash <skill>/scripts/master_voice.sh` (gentle chain, keeps voice_raw.wav; approved result on Ruth LRA 4.7 -> 3.1 LU; the old 3:1 chain squeezed voices to 1.7 LU and flattened the emotion). Note: ffmpeg `acompressor` needs LINEAR threshold/makeup values; "dB" strings silently misbehave.
 5. `python <skill>/scripts/add_endcard.py` appends the silent end-card scene (no words) to tl.json/data.js.
 6. One line to the user: sentences passed, end time, tempo.
 
@@ -276,7 +277,7 @@ Run with `run_in_background: true` (timeout 3600000). Measured: v2 about 2.5 min
 Load `earshot:earshot`. Copy `scripts/sfx_base.json` to `<project>/sfx.json`, add topic sounds named by the thing itself (approved examples in `examples/moon-illusion/sfx.json`: camera shutter, paper page, calm waves 6 s, crickets 8 s), then `<tools>/venv/bin/earshot make --spec sfx.json -o sfx`. Read every line: not `clean`, `earshot makes no X`, or a tonal figure where a texture was wanted -> fix with `--sound ID` (`earshot sounds --search WORDS`). No chimes, bells, marimba or synth notes as effects.
 
 ### 8c. Mix
-Copy `scripts/mix.py` to the project; set `STOPS` (a 0.45 s music stop ending on the reveal word) and fill the CUE SHEET with one line per on-screen event (`P(name, wt(si, r'^word'), gain)` places the PEAK on the word; `R()` ends a riser on its hit; `bed()` loops ambience). Whooshes are automatic on `push`/`whip` transitions (softer on `cross`, none on `match`, read from `scenes.js`), the cold-open hit at 0.36 s, and the logo hit on the wordmark. Run it in the render venv. The full approved cue sheet is `examples/moon-illusion/mix.py`. Voice always dominant; music peak normalised to 0.162 (60 % of the original 0.27, user preference), ducked about 55 % under speech.
+Copy `scripts/mix.py` to the project; set `STOPS` (a 0.45 s music stop ending on the reveal word) and fill the CUE SHEET with one line per on-screen event (`P(name, wt(si, r'^word'), gain)` places the PEAK on the word; `R()` ends a riser on its hit; `bed()` loops ambience). Whooshes are automatic on `push`/`whip` transitions (softer on `cross`, none on `match`, read from `scenes.js`), the cold-open hit at 0.36 s, and the logo hit on the wordmark. Run it in the render venv. The full approved cue sheet is `examples/moon-illusion/mix.py` (copy its cue lines only: the examples keep their old, louder background levels). Voice always dominant: the template sets the background to the user's levels (music peak 0.097, SFX bus 0.36, beds 0.072: 60 % of the 4.2 levels), levels the score so no swell rises more than about 3 dB over its typical level (`music leveller` line in the log), ducks the music about 55 % under speech, and prints `music leveller: ...` and `voice over background N dB` (approved 18.8 dB; it WARNs below 17). Never raise these levels; when a WARN appears, lower the loudest cue-sheet gains (risers, hits, shutter) instead.
 
 ---
 
@@ -313,7 +314,7 @@ Every reel also gets a cover image (the thumbnail chosen when uploading): 1080x1
 ## Phase 10 - Deliver
 
 1. Send the PREVIEW copy with SendUserFile (`display: render`) so it opens on phone/web (limit 30 MB); name the MASTER as the file to upload. Never lower the master's quality to fit a preview. Also send the cover image (Phase 9b) and say it is the thumbnail to choose when uploading.
-2. Save next to them: `<slug>-reel_script.py`, `<slug>-reel_timeline.json`, `<slug>-reel_credits.txt` (photo credits with licence and URL; "Illustrations drawn in code"; "Voice: Chatterbox TTS (Resemble AI) cloned from a Kokoro af_heart reference; inaudible Perth watermark"; "Music: generated locally with ACE-Step 1.5 (code MIT; weights/output terms not separately stated; disclose AI music)"; "Sound effects: earshot"; fact sources).
+2. Save next to them: `<slug>-reel_script.py`, `<slug>-reel_timeline.json`, `<slug>-reel_credits.txt` (photo credits with licence and URL; "Illustrations drawn in code"; "Voice: Chatterbox TTS (Resemble AI) cloned from a public-domain LibriVox narration by Ruth Golding (The Adventures of Sherlock Holmes, Version 2, https://archive.org/details/adventures_sherlock_holmes_rg_librivox); inaudible Perth watermark"; "Music: generated locally with ACE-Step 1.5 (code MIT; weights/output terms not separately stated; disclose AI music)"; "Sound effects: earshot"; fact sources).
 3. Reply with: specs line (both files, sizes, loudness, peak); story by beat with timestamps; facts checked and caveats shown; limits (stylised not photoreal, AI voice transcript-checked but not listened to, AI music checked objectively only, caption timing within phrases estimated); upload copy (title, 1-2 line caption ending with the follow ask, a pinned-comment question, 6-8 hashtags); "Sources:" list; the next idea in one line.
 
 ---
@@ -321,7 +322,8 @@ Every reel also gets a cover image (the thumbnail chosen when uploading): 1080x1
 ## Quality bar (every item comes from user feedback; never repeat these)
 - Weak or slow hook: the first 2 s carry the contradiction visually and verbally; frame 0 is a finished thumbnail-strength shot, the twist lands with an action by 2.5 s, no static second in 0-5 s (5 scored candidates, hook gate in Phase 6).
 - Narrator pausing "like thinking": gaps 0.12-0.30 s.
-- Robotic, male or inconsistent voice: Chatterbox + the fixed calm female reference, mastered.
+- Robotic, flat, male or inconsistent voice: Chatterbox + the fixed expressive Ruth reference, expressive settings, most-expressive clean take, gentle mastering.
+- Music or effects too loud (user feedback, 1 Dec 2026): background at 60 %, music leveller, voice at least 17 dB over the background.
 - Swallowed words: every take transcript-checked; never ship a WARN.
 - Cheap ending: no "Follow for more", no follow pill; callback line + wordmark + seamless loop.
 - Code-looking assets (rectangle buildings, tube arms, blob brains): use the illustration kit, baked depth layers, real photo textures.
@@ -336,4 +338,4 @@ Every reel also gets a cover image (the thumbnail chosen when uploading): 1080x1
 Also keep the user's style preferences from memory (for example, no em-dashes in written replies).
 
 ## Timing budget (GTX 1650, 12-core machine)
-Tools check 10 s (first-ever install 15-25 min, background); research 5 min; script 5 min; voice 8-12 min (GPU, background) + mastering 1 min; art brief + scenes 25-40 min; style frames 5-10 min; render about 3-5 min at MB=10 on the GPU (background); score 2-5 min (GPU, after the voice) or first-time setup 15 min; SFX + mix 3 min; finalize + review 4 min. If a step keeps failing, stop and simplify rather than burning cycles.
+Tools check 10 s (first-ever install 15-25 min, background); research 5 min; script 5 min; voice 15-25 min (GPU, background; 3 clean takes per sentence) + mastering 1 min; art brief + scenes 25-40 min; style frames 5-10 min; render about 3-5 min at MB=10 on the GPU (background); score 2-5 min (GPU, after the voice) or first-time setup 15 min; SFX + mix 3 min; finalize + review 4 min. If a step keeps failing, stop and simplify rather than burning cycles.

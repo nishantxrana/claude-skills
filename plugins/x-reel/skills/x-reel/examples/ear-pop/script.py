@@ -1,3 +1,4 @@
+# HISTORICAL EXAMPLE (x-reel 4.3): exaggeration values here are the old calm ones; new scripts use 0.60-0.80 (SKILL.md, Script data format).
 # Why your ears pop on a plane (Chatterbox calm female). Format: (text, exaggeration, [key words], gap_after[, say_text])
 SC=[
 ("That pop on a plane? It's a tiny door inside your head... finally snapping open.",0.58,["door","snapping"],0.24,"That pop, on a plane? It's a tiny door, inside your head... finally snapping open."),
