@@ -1,0 +1,7 @@
+{
+  "name": "jscan",
+  "version": "1.0.0",
+  "description": "Nishant's job-hunt workflow: find recent jobs (remote first, newest first, up to ~3 yrs experience), verify the years asked in each job text, build a dated Top-50 Excel listing with no duplicates, and make tailored one-page resumes (full resume-skill flow for Apply and Stretch roles, role-type tailoring for the rest). Commands: /jscan:jscan, /jscan:setup. Optional companion to the career-ops plugin.",
+  "author": { "name": "Nishant Rana" },
+  "keywords": ["job-search", "resume", "listing", "career-ops", "india", "devops"]
+}

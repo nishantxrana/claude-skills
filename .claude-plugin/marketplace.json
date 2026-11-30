@@ -14,6 +14,11 @@
       "name": "x-reel",
       "source": "./plugins/x-reel",
       "description": "60 s 9:16 animated science explainer reels: fact-checked script, GPU narrator, pro canvas/WebGL render with 3D hero objects, AI score, SFX, scored 3-second hook."
+    },
+    {
+      "name": "jscan",
+      "source": "./plugins/jscan",
+      "description": "Job-hunt workflow: recent jobs (remote first, newest first, up to ~3 yrs), years verified from each job text, dated Top-50 Excel with no duplicates, tailored one-page resumes via the resume plugin."
     }
   ]
 }

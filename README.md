@@ -8,6 +8,7 @@ Personal Claude Code plugin marketplace (`nishant-skills`). Private.
 |---|---|---|
 | `resume` | One-page LaTeX resume builder: edits content only (never the look), local multi-engine ATS audit, ResumeNext score loop, JD tailoring, fact ledger, interview prep, edit history. Windows, Linux, macOS, claude.ai. | `/resume:setup`, `/resume:update`, `/resume:tailor`, `/resume:ats`, `/resume:check`, `/resume:review`, `/resume:mine`, `/resume:prep`, `/resume:history` |
 | `x-reel` | 60 s 9:16 animated science explainer reels: fact-checked hook/build-up/payoff script, calm female Chatterbox narrator (GPU, transcript-checked), canvas + WebGL "pro" render on the GPU (1.5x supersampling, 10-sample motion blur, bloom, god rays, grade), optional three.js 3D hero objects, ACE-Step score, earshot SFX, word-synced captions, scored 3-second hook, looping end card. Needs the `~/reel-tools` environment (the skill checks it and asks before installing). Successor of the `science-reel-maker` skill. | `/x-reel:x-reel` |
+| `jscan` | Job-hunt workflow: finds recent jobs (remote, WFH, hybrid, office order; newest first; up to about 3 yrs), reads the years asked in each job text, builds a dated Top-50 Excel with no duplicate jobs, and makes tailored one-page resumes (full `resume` skill flow for Apply and Stretch roles, role-type tailoring for the rest). Includes the career-ops house-rules file as an optional companion. Uses the `resume` plugin as is. | `/jscan:jscan`, `/jscan:setup` |
 
 ## Install on a machine
 
@@ -17,6 +18,7 @@ Needs git access to this private repo (`gh auth login` or your git credentials).
 claude plugin marketplace add nishantxrana/claude-skills
 claude plugin install resume@nishant-skills
 claude plugin install x-reel@nishant-skills
+claude plugin install jscan@nishant-skills
 ```
 
 Then, in Claude Code, `/resume:setup` checks Python and LaTeX for that OS (installs only after you agree) and asks where your resume workspace lives.
