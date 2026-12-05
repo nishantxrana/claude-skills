@@ -2,6 +2,16 @@
 
 Versions continue from the `science-reel-maker` skill (4.0.0 was its last release under that name).
 
+## 5.0.0 (6 Dec 2026), story-first loop reels with a registry
+Approved on the pilot "Why does time speed up as you get older?" (examples/time-flies).
+- Phase A (new, always first): read the Hidden Science Reels registry artifact (https://claude.ai/artifact/LjfVYVnjKNVzaQi2vhZhat, collection `reels`), pull Buffer analytics into it, find ideas (vidIQ outliers, at most 3 paid calls, plus 12+ own candidates), drop duplicates and stale viral topics, score (awe, save, send, curiosity, visual potential, freshness, fit) and pick the top automatically; then a seeded variety plan (visual mode, story shape, palette, length, music mood) that differs from the last reels (YouTube inauthentic-content policy).
+- Phase 2: the story spine (question, guess, but, re-hook, story, aha, contrast, takeaway, loop line) with its research basis; length 40-60 s from the plan; loop ending (last line runs into the first, no silent end card; classic end card only on request).
+- Phase 3: voice_chatterbox.py aligns word timings to Whisper timestamps, sets `total` = speech end + 0.6 s (`--total`, `--no-align`), counts speed from say_text (no false WARN on spelled-out numbers); documented swapping in shorter clean takes before cutting words.
+- Phases 5-9: loop build, empty-beat and 3D checks in the gate, frame count from the timeline, loop-seam acceptance check; finalize.sh, mix.py and review_sheet.py read the length from tl.json; add_endcard.py is optional and takes a total.
+- Phase 10: register the reel in the artifact, and write the posting copy: a YouTube title plus one shared description for Instagram, Facebook, YouTube Shorts and TikTok with at most 5 hashtags, and a pinned comment.
+- engine/kit3d/cards3d.js (new): three.js world of textured cards. examples/time-flies (new): the 5.0 reference reel.
+- Quality bar: broken loop, flat list-shaped stories, generic repeated look, repeated or stale topics, empty beats.
+
 ## 4.3.0 (1 Dec 2026), expressive narrator and quieter background
 Sound only; picture, script structure and render are unchanged. Approved by ear on the cat-eyes voice test.
 - assets/voice_ref_ruth.wav (new, default narrator): 15.5 s of Ruth Golding narrating (LibriVox, The Adventures of Sherlock Holmes v2, public domain), chosen by measurement from 5 top LibriVox female narrators. Replaces the flat Kokoro af_heart reference, which Chatterbox was copying (kept as a fallback).

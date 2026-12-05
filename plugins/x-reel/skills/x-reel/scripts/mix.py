@@ -4,7 +4,7 @@ Edit only the CHORDS / SCALE lines and the CUE SHEET block for each topic."""
 import numpy as np, soundfile as sf, json, re, scipy.signal as ss, os
 from scipy.signal import butter, lfilter
 import pyloudnorm as pyln
-sr = 44100; T = 60.0; n = int(T*sr); rng = np.random.default_rng(9)
+sr = 44100; T = float(json.load(open('tl.json')).get('total', 60.0)); n = int(T*sr); rng = np.random.default_rng(9)
 tl = json.load(open('tl.json')); S = tl['sents']; W = [dict(w, si=i) for i, s in enumerate(S) for w in s['words']]
 def wt(si, pat, k=0):
     hits = [w['a'] for w in W if w['si'] == si and re.search(pat, w['w'])]

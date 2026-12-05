@@ -30,6 +30,8 @@ ap.add_argument('--cfg', type=float, default=.3, help='cfg weight (0.3: expressi
 ap.add_argument('--temp', type=float, default=.8, help='sampling temperature')
 ap.add_argument('--only', type=str, default='', help='comma list of sentence indexes to regenerate (others reuse takes/pickNN.wav)')
 ap.add_argument('--assemble-only', action='store_true')
+ap.add_argument('--total', type=float, default=None, help='video length in s; default = speech end + 0.6 (seamless loop reel, no end card)')
+ap.add_argument('--no-align', action='store_true', help='keep the estimated word timings (default: replace them with Whisper word timestamps)')
 a = ap.parse_args()
 sys.path.insert(0, os.getcwd())
 from script import SC
@@ -89,7 +91,7 @@ if not a.assemble_only:
             torch.manual_seed(1000+i*17+k)
             with torch.inference_mode():
                 w = m.generate(say, audio_prompt_path=a.ref, exaggeration=ex, cfg_weight=a.cfg, temperature=a.temp).squeeze().cpu().numpy()
-            w = trim(w, SR); d = len(w)/SR; wps = len(text.split())/d
+            w = trim(w, SR); d = len(w)/SR; wps = len(say.split())/d   # say_text spells numbers out, so its word count matches the speech
             segs, _ = asr.transcribe(librosa.resample(w, orig_sr=SR, target_sr=16000), beam_size=5, language='en')
             heard = ' '.join(s.text.strip() for s in segs)
             miss = [x for x in norm(text) if x not in norm(heard) and x not in NUMWORDS]
@@ -136,7 +138,23 @@ for w, row in zip(ws, SC):
                   'words': [{'w': x, 'a': round(t+p, 3), 'b': round(t+q, 3), 'key': cl(x) in keys} for x, (p, q) in zip(toks, tw)]})
     aud += [y, np.zeros(int(gap*SR))]; t += d+gap
 v = np.concatenate(aud[:-1]); v = v/np.max(np.abs(v))*.9; sf.write('voice.wav', v, SR)
-tl = {'total': 60.0, 'sents': sents}; json.dump(tl, open('tl.json', 'w'))
+# ---- word timings from Whisper (the estimates above can be off by 1-1.5 s inside long sentences) ----
+if not a.no_align:
+    from faster_whisper import WhisperModel
+    asr2 = WhisperModel('small.en', device='cpu', compute_type='int8')
+    segs, _ = asr2.transcribe(librosa.resample(v.astype('float32'), orig_sr=SR, target_sr=16000), word_timestamps=True, language='en', beam_size=5)
+    hw = [(x.word, x.start, x.end) for s_ in segs for x in s_.words]; nk = lambda s_: re.sub(r'[^a-z0-9]', '', s_.lower()); j = 0; hit = 0; nw = 0
+    for s_ in sents:
+        for w_ in s_['words']:
+            nw += 1; k = nk(w_['w'])
+            for q in range(j, min(j+6, len(hw))):
+                h = nk(hw[q][0]).replace('percent', '')
+                if k and h and (h == k or h.startswith(k) or k.startswith(h)):
+                    w_['a'], w_['b'] = round(hw[q][1], 3), round(hw[q][2], 3); j = q+1; hit += 1; break
+        if s_['words']: s_['t0'] = min(s_['t0'], s_['words'][0]['a'])
+    print(f'aligned {hit} of {nw} words to Whisper timestamps', flush=True)
+total = a.total if a.total else round(sents[-1]['t1']+0.6, 2)
+tl = {'total': total, 'sents': sents}; json.dump(tl, open('tl.json', 'w'))
 open('data.js', 'w').write('window.TL='+json.dumps(tl)+';')
-print('end', round(sents[-1]['t1'], 2))
+print('end', round(sents[-1]['t1'], 2), '| total', total)
 for i, s in enumerate(sents): print(i, s['t0'], s['t1'], s['text'][:44])

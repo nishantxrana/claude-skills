@@ -9,7 +9,8 @@ def sheet(files, out, w=270, cols=7):
 if sys.argv[1] == 'stills': sheet(sorted(sys.argv[3:]), sys.argv[2])
 else:
     src, out = sys.argv[2], sys.argv[3]; n = int(sys.argv[4]) if len(sys.argv) > 4 else 22; d = tempfile.mkdtemp(); fs = []
+    dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip() or 60)
     for i in range(n):
-        t = 0.5+i*58.8/(n-1); f = os.path.join(d, f'f{i:02d}.jpg'); fs.append(f)
+        t = 0.4+i*(dur-1.2)/(n-1); f = os.path.join(d, f'f{i:02d}.jpg'); fs.append(f)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{t:.2f}', '-i', src, '-frames:v', '1', '-vf', 'scale=196:-1', f], check=True)
     sheet(fs, out, w=196, cols=11)
