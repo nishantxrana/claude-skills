@@ -1,4 +1,6 @@
-"""Narration for a science reel with Chatterbox TTS (GPU only), cloned from the channel's female narrator reference.
+"""FALLBACK narrator since skill 5.1 (the default voice is scripts/voice_f5.py, the cloned channel narrator).
+Narration for a science reel with Chatterbox TTS (GPU only), cloned from the Ruth reference. Its script format uses an
+exaggeration number in the 2nd field (voice_f5.py uses a mood name there). Master its output with `master_voice.sh ruth`.
 
 Run inside the Chatterbox venv from the project folder:
     <cb-venv>/bin/python voice_chatterbox.py [--ref <skill>/assets/voice_ref_ruth.wav] [--end 57.5]
@@ -138,6 +140,7 @@ for w, row in zip(ws, SC):
                   'words': [{'w': x, 'a': round(t+p, 3), 'b': round(t+q, 3), 'key': cl(x) in keys} for x, (p, q) in zip(toks, tw)]})
     aud += [y, np.zeros(int(gap*SR))]; t += d+gap
 v = np.concatenate(aud[:-1]); v = v/np.max(np.abs(v))*.9; sf.write('voice.wav', v, SR)
+if os.path.exists('voice_raw.wav'): os.remove('voice_raw.wav')   # stale: master_voice.sh would master the OLD take
 # ---- word timings from Whisper (the estimates above can be off by 1-1.5 s inside long sentences) ----
 if not a.no_align:
     from faster_whisper import WhisperModel

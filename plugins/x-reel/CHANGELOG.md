@@ -2,6 +2,18 @@
 
 Versions continue from the `science-reel-maker` skill (4.0.0 was its last release under that name).
 
+## 5.1.0 (10 Dec 2026), cloned channel narrator (F5-TTS)
+Voice only; story, picture, mix levels and render are unchanged. Approved by ear on a 2-line test and a 20 s clip ("pen cap hole").
+- New default narrator: the female narrator of the user's other channel, cloned zero-shot with F5-TTS. assets/voice_clone/ (new): four mood clips (hype, tense, story, payoff; 7-9 s, Demucs-separated, cut at word boundaries), refs.json (exact transcripts, numbers spelled out, when to use each mood), narrator_full.flac (similarity target), source_reel_audio.mp3 (original 61 s source).
+- scripts/voice_f5.py (new): each line cloned from the clip in its mood; fp32 (fp16 is NaN/silent on Turing); 4 takes per line, Whisper word check with number and UK/US spelling normalisation; pick = word-perfect take with the best speaker similarity minus pitch penalties; no time-stretch (`--target` warns instead); same voice.wav / tl.json / data.js as before, so captions, mix and finalize are unchanged. Deletes a stale voice_raw.wav.
+- scripts/voice_score.py (new): speaker similarity with Chatterbox's voice encoder (cb env, CPU). Measured: Chatterbox clone 0.83-0.88, F5 clone 0.91-0.95, her own clips 0.96.
+- Script format: the 2nd field is a mood name (was an exaggeration number); word budget about 3.4 words/s (she speaks faster than Ruth); write in her punchy news cadence.
+- scripts/master_voice.sh: default light chain for the clone (highpass 70 Hz, 1.5:1, loudnorm -14.5 LUFS, limiter -2 dBTP, `level=false`); `ruth` keeps the 4.3 chain.
+- scripts/tools_check.sh: new `f5/` voice env (F5-TTS, Demucs, faster-whisper, torch 2.6.0+cu124, weights pre-cached); installs missing parts as the first step; all envs built with uv on the managed Python 3.12 (`only-managed`); every install retries from a PyPI mirror when PyPI stalls; torch from download.pytorch.org; `--install <parts>` for a single part; GPU check on f5/.
+- voice_chatterbox.py: also deletes a stale voice_raw.wav. Chatterbox/Ruth (voice_chatterbox.py, voice_ref_ruth.wav, cb/ env) stays as the similarity scorer and the fallback narrator.
+- Removed: Kokoro (scripts/make_voice_ref.py, assets/voice_ref_af_heart.wav, the `kokoro/` tools part and kokoro-onnx in the render env); it only rebuilt an unused fallback reference.
+- Licence note: F5TTS_v1_Base weights are CC-BY-NC 4.0 (code MIT); written into Phase 3 and the credits line.
+
 ## 5.0.0 (6 Dec 2026), story-first loop reels with a registry
 Approved on the pilot "Why does time speed up as you get older?" (examples/time-flies).
 - Phase A (new, always first): read the Hidden Science Reels registry artifact (https://claude.ai/artifact/LjfVYVnjKNVzaQi2vhZhat, collection `reels`), pull Buffer analytics into it, find ideas (vidIQ outliers, at most 3 paid calls, plus 12+ own candidates), drop duplicates and stale viral topics, score (awe, save, send, curiosity, visual potential, freshness, fit) and pick the top automatically; then a seeded variety plan (visual mode, story shape, palette, length, music mood) that differs from the last reels (YouTube inauthentic-content policy).
