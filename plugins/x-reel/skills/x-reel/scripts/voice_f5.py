@@ -37,6 +37,8 @@ ap.add_argument('--cfg', type=float, default=2.0, help='F5 cfg strength')
 ap.add_argument('--speed', type=float, default=1.0, help='F5 speed (keep 1.0: her own pace)')
 ap.add_argument('--seed', type=int, default=0, help='seed offset (change it to get a fresh set of takes)')
 ap.add_argument('--only', type=str, default='', help='comma list of sentence indexes to regenerate (others reuse takes/pickNN.wav)')
+# Resume: every take is saved with a .json of its text/mood/settings/seed; a rerun after a crash or restart reuses matching takes
+# (still re-checked by Whisper) and regenerates only missing or changed ones. Run long jobs detached: setsid nohup ... &
 ap.add_argument('--assemble-only', action='store_true')
 ap.add_argument('--target', type=float, default=None, help='planned speech end (s): warns when the script is too long/short')
 ap.add_argument('--total', type=float, default=None, help='video length in s; default = speech end + 0.6 (seamless loop reel)')
@@ -51,7 +53,7 @@ for i, row in enumerate(SC):
 os.makedirs('takes', exist_ok=True)
 cl = lambda w: re.sub(r"[^a-z'\-]", "", w.lower())
 UK = {'litre': 'liter', 'litres': 'liters', 'metre': 'meter', 'metres': 'meters', 'kilometres': 'kilometers', 'centre': 'center',
-      'colour': 'color', 'colours': 'colors', 'grey': 'gray', 'favourite': 'favorite', 'behaviour': 'behavior', 'okay': 'ok'}
+      'colour': 'color', 'licence': 'license', 'licences': 'licenses', 'colours': 'colors', 'grey': 'gray', 'favourite': 'favorite', 'behaviour': 'behavior', 'okay': 'ok'}
 ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
 TENS = 'x x twenty thirty forty fifty sixty seventy eighty ninety'.split()
 def n2w(n):
@@ -113,21 +115,30 @@ if not a.assemble_only:
     todo = [i for i in range(len(SC)) if not only or i in only]; cand = {}
     for i in todo:
         row = SC[i]; text, mood = row[0], row[1]; say = row[4] if len(row) > 4 else text; ref = MOODS[mood]; cand[i] = []
-        for f in glob.glob(f'takes/s{i:02d}_*.wav'): os.remove(f)   # stale takes of an earlier version of this line
+        sig = {'say': say, 'mood': mood, 'nfe': a.nfe, 'cfg': a.cfg, 'speed': a.speed}
+        for f in glob.glob(f'takes/s{i:02d}_*.wav'):   # takes of an earlier version of this line are stale; matching ones are reused (resume)
+            j = f[:-4] + '.json'; keep = os.path.exists(j) and {k_: v for k_, v in json.load(open(j)).items() if k_ != 'seed'} == sig
+            if not keep: os.remove(f); os.path.exists(j) and os.remove(j)
         for k in range(a.takes):
-            with contextlib.redirect_stdout(io.StringIO()):   # F5 prints ref_text/gen_text for every call
+            f = f'takes/s{i:02d}_{k}.wav'
+            if os.path.exists(f) and os.path.exists(f[:-4] + '.json') and json.load(open(f[:-4] + '.json')).get('seed') == 1000*i+k+a.seed:
+                w, _ = sf.read(f); w = np.asarray(w, dtype=np.float32); new = False   # resume: reuse a take an interrupted run already made
+            else:
+              with contextlib.redirect_stdout(io.StringIO()):   # F5 prints ref_text/gen_text for every call
                 w, sr, _ = tts.infer(ref_file=os.path.join(RD, ref['wav']), ref_text=ref['text'], gen_text=say, nfe_step=a.nfe,
                                      cfg_strength=a.cfg, sway_sampling_coef=-1, speed=a.speed, seed=1000*i+k+a.seed,
                                      remove_silence=False, show_info=lambda *x: None, progress=None)
-            w = np.asarray(w, dtype=np.float32)
-            if sr != SR: w = librosa.resample(w, orig_sr=sr, target_sr=SR)
-            if not np.isfinite(w).all() or np.abs(w).max() < 1e-3:
-                print(f'BAD {i} {k} NaN or silent output (is the model in fp32?)', flush=True); continue
-            w = trim(w, SR); d = len(w)/SR
+              w = np.asarray(w, dtype=np.float32)
+              if sr != SR: w = librosa.resample(w, orig_sr=sr, target_sr=SR)
+              if not np.isfinite(w).all() or np.abs(w).max() < 1e-3:
+                  print(f'BAD {i} {k} NaN or silent output (is the model in fp32?)', flush=True); continue
+              w = trim(w, SR); new = True
+            d = len(w)/SR
             segs, _ = asr.transcribe(librosa.resample(w, orig_sr=SR, target_sr=16000), beam_size=5, language='en')
             heard = ' '.join(s.text.strip() for s in segs)
             miss = [x for x in norm(text) if x not in norm(heard)]; extra = len(norm(heard)) - len(norm(text))
-            m, sp = f0stats(w, SR); f = f'takes/s{i:02d}_{k}.wav'; sf.write(f, w, SR)
+            m, sp = f0stats(w, SR)
+            if new: sf.write(f, w, SR); json.dump({**sig, 'seed': 1000*i+k+a.seed}, open(f[:-4] + '.json', 'w'))
             cand[i].append({'f': f, 'k': k, 'miss': miss, 'extra': extra, 'f0': m, 'sp': sp, 'heard': heard})
             print(i, k, f'{d:.2f}s wps {len(text.split())/d:.2f} f0 {m:.0f} miss {miss} extra {extra} | {heard}', flush=True)
     del tts; torch.cuda.empty_cache()

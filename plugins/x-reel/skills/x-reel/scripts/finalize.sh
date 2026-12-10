@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Concat parts, mux mix.wav, encode the upload MASTER and a separate <30 MB PREVIEW copy, then verify.
-# Usage (project folder): finalize.sh <deliverables-dir> <slug>
+# Usage (project folder): finalize.sh <deliverables-dir> <slug> [preview-dir]
+#   deliverables-dir = ~/Content/pending/<slug>/video (one folder per reel); the preview is moved to preview-dir when given
 set -euo pipefail
 OUT="$1"; SLUG="$2"
 DUR=$(python3 -c "import json;print(json.load(open('tl.json')).get('total',60))")   # reel length from the timeline (loop reels are 40-60 s)
@@ -16,4 +17,4 @@ mv share.part.mp4 share.mp4
 ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of compact final.mp4
 ffmpeg -v info -i final.mp4 -af ebur128=peak=true -vn -f null - 2>&1 | grep -E "I:|Peak:" | tail -2
 mkdir -p "$OUT"; cp final.mp4 "$OUT/$SLUG-reel.mp4"; cp share.mp4 "$OUT/$SLUG-reel_share.mp4"
-ls -la "$OUT/$SLUG-reel.mp4" "$OUT/$SLUG-reel_share.mp4"
+if [ -n "${3:-}" ]; then mkdir -p "$3"; mv "$OUT/$SLUG-reel_share.mp4" "$3/"; ls -la "$OUT/$SLUG-reel.mp4" "$3/$SLUG-reel_share.mp4"; else ls -la "$OUT/$SLUG-reel.mp4" "$OUT/$SLUG-reel_share.mp4"; fi

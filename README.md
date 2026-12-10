@@ -8,6 +8,7 @@ Personal Claude Code plugin marketplace (`nishant-skills`). Private.
 |---|---|---|
 | `resume` | One-page LaTeX resume builder: edits content only (never the look), local multi-engine ATS audit, ResumeNext score loop, JD tailoring, fact ledger, interview prep, edit history. Windows, Linux, macOS, claude.ai. | `/resume:setup`, `/resume:update`, `/resume:tailor`, `/resume:ats`, `/resume:check`, `/resume:review`, `/resume:mine`, `/resume:prep`, `/resume:history` |
 | `x-reel` | 40-60 s 9:16 animated explainer reels people save and share: reels registry + Buffer analytics + vidIQ idea scoring first (no repeats), research-backed story spine with a seamless loop, a different look every reel, posting copy for Instagram, Facebook, YouTube and TikTok, fact-checked script, cloned female channel narrator (F5-TTS on the GPU, each line cloned from her clip in the same mood, transcript-checked), canvas + WebGL "pro" render on the GPU (1.5x supersampling, 10-sample motion blur, bloom, god rays, grade), optional three.js 3D hero objects, ACE-Step score, earshot SFX, word-synced captions, scored 3-second hook, looping end card. Needs the `~/reel-tools` environment (the skill checks it and installs what is missing). Successor of the `science-reel-maker` skill. | `/x-reel:x-reel` |
+| `y-reel` | Long-form 16:9 YouTube explainers (about 8-10 min, mid-roll eligible): topic and keyword research, fact-checked chaptered script with a cold-open hook and open loops, the cloned channel narrator with a voice approval gate (the user approves the narration before anything else is built), art direction researched fresh for every video, canvas + WebGL engine with live code editors, terminals, diagrams, brand icons and three.js worlds, per-chapter ACE-Step score that drops under dense teaching, chunked resumable GPU render with a thermostat, master + preview, subtitles, chapters, three A/B thumbnails and the YouTube copy. Shares `~/reel-tools` with x-reel. | `/y-reel:y-reel` |
 | `jscan` | Job-hunt workflow: finds recent jobs (remote, WFH, hybrid, office order; newest first; up to about 3 yrs), reads the years asked in each job text, builds a dated Top-50 Excel with no duplicate jobs, and makes tailored one-page resumes (full `resume` skill flow for Apply and Stretch roles, role-type tailoring for the rest). Includes the career-ops house-rules file as an optional companion. Uses the `resume` plugin as is. | `/jscan:jscan`, `/jscan:setup` |
 
 ## Install on a machine
@@ -18,6 +19,7 @@ Needs git access to this private repo (`gh auth login` or your git credentials).
 claude plugin marketplace add nishantxrana/claude-skills
 claude plugin install resume@nishant-skills
 claude plugin install x-reel@nishant-skills
+claude plugin install y-reel@nishant-skills
 claude plugin install jscan@nishant-skills
 ```
 

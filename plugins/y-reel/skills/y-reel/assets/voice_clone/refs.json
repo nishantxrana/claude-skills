@@ -1,0 +1,14 @@
+{
+  "about": "Channel narrator (since skill 5.1, approved 10 Dec 2026): a female narrator from the user's other channel, cloned zero-shot with F5-TTS. Source: source_reel_audio.mp3 (61 s). Vocals separated from the music with Demucs htdemucs_ft (two-stem), mono 24 kHz; narrator_full.flac is the whole separated vocal (similarity target). Each mood clip is cut at word boundaries; 'text' is exactly what she says in it, numbers spelled out (F5 needs the exact transcript). To add a mood: cut a 6-10 s clip from narrator_full.flac between words, add an entry here, tag script lines with its name.",
+  "target": "narrator_full.flac",
+  "moods": {
+    "hype":   {"wav": "hype.wav",   "src": "0.00-7.62 s",   "use": "hook, twist, big number, the one-line reveal",
+               "text": "Grand Theft Auto six sold fifty-three million copies in its very first week. That's four point seven billion dollars. "},
+    "tense":  {"wav": "tense.wav",  "src": "7.68-16.36 s",  "use": "the problem, stakes, the 'but', a rhetorical question",
+               "text": "Yet the multi-billion dollar company behind it all is completely scrambling. All because of one notorious hacker and an army of relentless modders. "},
+    "story":  {"wav": "story.wav",  "src": "38.55-45.75 s", "use": "explaining, setup, facts and sourced numbers",
+               "text": "At first, the unofficial PC build was a broken slideshow, crawling at just two frames per second. Only seven days later, "},
+    "payoff": {"wav": "payoff.wav", "src": "51.60-60.75 s", "use": "the aha resolution, takeaway, loop line",
+               "text": "Rockstar wanted PC players to wait until twenty twenty-seven so they could double-dip. Instead, the internet cracked their biggest launch wide open in under two weeks. "}
+  }
+}

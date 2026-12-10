@@ -2,6 +2,15 @@
 
 Versions continue from the `science-reel-maker` skill (4.0.0 was its last release under that name).
 
+## 5.2.0 (11 Dec 2026), resumable voice, safer long jobs, acronym rule
+Lessons from the first long-form video (Terraform explainer); story, picture and mix are unchanged.
+- scripts/voice_f5.py: resumable. Every take is saved with a .json of its text, mood, settings and seed; a rerun after a crash, restart or stop reuses matching takes (re-checked by Whisper) and only makes missing or changed ones. Reused takes are not rewritten. "licence"/"license" normalised in the word check. Tested: rerun reuses all takes; editing one line regenerates only that line.
+- scripts/gpu_guard.sh (new): GPU thermostat that pauses the voice, music and render processes at 86 C and resumes them at 72 C (measured: 86 -> 71 C in about 10 s).
+- SKILL.md Phase 0: run long jobs detached (`setsid nohup ... &`) so they survive a session restart; never `pkill -f` a pattern that is in the calling command line.
+- SKILL.md Phase 2: acronyms in say_text as `A.W.S.` (never spaced letters) and not at the start of a sentence; the user's ear beats Whisper's transcript.
+- Deliverables: one folder per reel, ~/Content/pending/<slug>/ with video/, thumbnail/ and copy/ (title.txt, description.txt, pinned-comment.txt, credits.txt); finalize.sh takes an optional preview folder.
+- SKILL.md Phase 3: resume notes; a pitch-spike take penalty was tested and dropped (her natural emphasis jumps as high as a glitch).
+
 ## 5.1.0 (10 Dec 2026), cloned channel narrator (F5-TTS)
 Voice only; story, picture, mix levels and render are unchanged. Approved by ear on a 2-line test and a 20 s clip ("pen cap hole").
 - New default narrator: the female narrator of the user's other channel, cloned zero-shot with F5-TTS. assets/voice_clone/ (new): four mood clips (hype, tense, story, payoff; 7-9 s, Demucs-separated, cut at word boundaries), refs.json (exact transcripts, numbers spelled out, when to use each mood), narrator_full.flac (similarity target), source_reel_audio.mp3 (original 61 s source).
