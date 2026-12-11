@@ -1,6 +1,6 @@
 {
   "name": "x-reel",
-  "version": "5.2.0",
+  "version": "5.2.1",
   "description": "X-Reel: make a studio-quality, upload-ready 40-60 s 9:16 animated explainer reel people save and share. Starts from the Hidden Science Reels registry and Buffer analytics so no topic or look repeats, finds and scores fresh ideas (vidIQ outliers + own), writes a research-backed story with a seamless loop, varies the look every reel (YouTube inauthentic-content rules), and ends with the registry update, a YouTube title and one shared description for Instagram, Facebook, YouTube and TikTok. Cloned female channel narrator (F5-TTS, GPU, each line cloned from her clip in the same mood), GPU canvas/WebGL render with three.js 3D worlds, ACE-Step music, earshot SFX, word-synced captions.",
   "author": {
     "name": "Nishant Rana"

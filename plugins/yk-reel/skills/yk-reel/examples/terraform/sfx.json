@@ -1,0 +1,16 @@
+{"sounds":[
+ {"name":"whoosh","want":"a soft whoosh for a transition","n":4},
+ {"name":"whoosh_fast","want":"a quick swish","n":3},
+ {"name":"thump","want":"a short low thump when a card appears","n":3},
+ {"name":"tick","want":"a bright dry tick","n":3},
+ {"name":"pop","want":"a soft rounded pop","n":3},
+ {"name":"click","want":"a computer mouse click","n":3},
+ {"name":"keys","want":"typing on a mechanical keyboard","dur":2.0},
+ {"name":"hit","want":"a deep cinematic impact boom"},
+ {"name":"stamp","want":"a rubber stamp slammed on paper"},
+ {"name":"powerdown","want":"a machine powering down","dur":2.5},
+ {"name":"riser","sound":"rise/breath","dur":1.6},
+ {"name":"glitch","want":"a glitch transition"},
+ {"name":"hum","want":"server room hum ambience","dur":8},
+ {"name":"blip","want":"a soft digital blip","n":3}
+]}

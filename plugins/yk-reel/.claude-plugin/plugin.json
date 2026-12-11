@@ -1,0 +1,21 @@
+{
+  "name": "yk-reel",
+  "version": "1.0.0",
+  "description": "YK-Reel: long-form/short 16:9 YouTube explainers in the approved monochrome editorial look at 4K 60 fps, with the cloned narrator and ACE-Step music generated on Kaggle's free 2x T4 (kgpu.py runner), local GPU render, voice approval gate, three research-backed thumbnails, YouTube copy and a Kaggle usage dashboard snapshot after every job.",
+  "author": {
+    "name": "Nishant Rana"
+  },
+  "keywords": [
+    "youtube",
+    "long-form",
+    "video",
+    "explainer",
+    "education",
+    "animation",
+    "tts",
+    "music",
+    "kaggle",
+    "4k",
+    "monochrome"
+  ]
+}

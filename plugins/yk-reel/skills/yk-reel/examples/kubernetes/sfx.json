@@ -1,0 +1,8 @@
+{"format":"wav","sounds":[
+ {"name":"tick","want":"a soft dry tick for a minimal interface","n":3},
+ {"name":"pop","want":"a soft rounded pop when a card appears, subtle","n":3},
+ {"name":"whoosh","want":"a soft airy whoosh for a scene transition, gentle","n":3},
+ {"name":"click","want":"a quiet mouse click","n":2},
+ {"name":"powerdown","want":"a machine powering down, short and low","dur":1.6},
+ {"name":"blip","want":"a gentle confirmation blip for a minimal app"}
+]}

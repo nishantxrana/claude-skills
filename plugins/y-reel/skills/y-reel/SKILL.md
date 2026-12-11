@@ -16,7 +16,8 @@ Sibling of `x-reel` (vertical reels). Y-Reel makes ONE long-form 16:9 video, usu
 6. **Narrator:** the cloned female channel narrator (as x-reel) unless the user supplies and approves another voice for long-form (a male voice is planned: they supply 3-10 min of a voice they have the rights to; cut mood clips per `assets/voice_clone/refs.json`, 2-line ear test first).
 7. **Background levels** never louder than the reel rules (music peak 0.097 before ducking, SFX bus 0.36, beds 0.072; voice at least 17 dB over the background). Long-form measured 22-27 dB per chapter: fine.
 8. **Delivery: one folder per video** (user request 11 Dec 2026): `~/Content/pending/<slug>/video/<slug>.mp4` (upload master), `thumbnail/` (thumb_A/B/C.jpg), `captions/<slug>.srt`, `copy/` (`title.txt`, `description.txt` with chapters and sources, `tags.txt`, `pinned-comment.txt`, `youtube.md` with everything incl. settings). Never loose files in `pending/`; `~/Content/done/` is the user's posted archive. Preview under 30 MB to `~/claude/Content/`, working files in `<proj>`. Post to YouTube (optionally LinkedIn); not IG/TikTok/FB (landscape underperforms there; cut vertical clips with x-reel instead).
-9. Never commit/push the skills repo without being asked. After delivery stop every job and the thermostat (GPU idle).
+9. **Three thumbnail variants, always (user rule, 11 Dec 2026):** A, B and C, each a different researched pattern (look at the top-performing thumbnails on the topic first); all three are delivered and the user picks at upload time. Never choose for them.
+10. Never commit/push the skills repo without being asked. After delivery stop every job and the thermostat (GPU idle).
 
 ## Bundled files
 | Path | What it is |
@@ -92,9 +93,9 @@ earshot spec (`examples/terraform/sfx.json`: whoosh, swish, thump, tick, pop, cl
 ## Phase 9 - Finalize, thumbnails, copy
 1. `python3 <skill>/scripts/post_tools.py` (chapters, srt, YouTube chapter list; first chapter at 0:00, >= 3 chapters, each >= 10 s).
 2. `bash <skill>/scripts/finalize_doc.sh ~/Content/pending/<slug>/video <slug>` (preview lands in `<proj>`; copy it to `~/claude/Content/`); check h264 1920x1080 30 fps, AAC 48 kHz, duration = tl total, -14 LUFS, peak <= -1.5 dBFS; `review_sheet.py video` and read it.
-3. Thumbnails: 3 variants (`thumb.js`, `PAGE="thumb.html?v=N" MB=1 rend.py times 1`): A = hook + hero object + badge, B = the cold-open image as a number ("300 servers. One command."), C = the problem ("Stop clicking."). Big type readable at 10 % size, one focal point, truthful. Upload all three to YouTube Test & Compare.
+3. Thumbnails: 3 variants, always (rule 9). Research the topic's top thumbnails first (`vidiq_youtube_search` by views, look at them). Render (`thumb.js`, `PAGE="thumb.html?v=N" MB=1 rend.py times 1`), e.g.: A = hook + hero object + badge, B = the cold-open image as a number ("300 servers. One command."), C = the problem ("Stop clicking."). Big type readable at 10 % size, one focal point, truthful. Deliver all three to `thumbnail/`; the user picks (or runs Test & Compare).
 4. `youtube_copy.md`: title (recommended + 2 alternatives), description (hook paragraph, what you'll learn, CHAPTERS, sources, honesty notes, 3 hashtags), tags, pinned comment (invites a personal story), settings (category Education/Science & Technology, subtitles .srt, altered/synthetic content = yes for the AI-cloned voice).
-5. Deliver into the folder layout of rule 8 (thumbnails to `thumbnail/`, `subtitles.srt` to `captions/<slug>.srt`, the copy split into the `copy/` files), send the preview + thumbnail A, list what could not be checked (music judged by measurement only), stop all jobs, update `longform-registry.md`.
+5. Deliver into the folder layout of rule 8 (thumbnails to `thumbnail/`, `subtitles.srt` to `captions/<slug>.srt`, the copy split into the `copy/` files), send the preview + all three thumbnails, list what could not be checked (music judged by measurement only), stop all jobs, update `longform-registry.md`.
 
 ## Quality bar (from the Terraform feedback)
 - Overstated thumbnail claims; corporate slogans. Truthful hook + dry humour badge.

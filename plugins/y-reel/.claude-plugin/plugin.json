@@ -1,6 +1,6 @@
 {
   "name": "y-reel",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Y-Reel: publishable long-form YouTube explainers (16:9, 8-10 min). Topic/keyword research, fact-checked chaptered script with a cold-open hook, cloned channel narrator behind a voice approval gate, research-driven art direction new every video, canvas/WebGL engine with code editors, terminals, diagrams and three.js worlds, per-chapter AI score, chunked resumable GPU render, master + preview, subtitles, chapters, A/B thumbnails and YouTube copy.",
   "author": {
     "name": "Nishant Rana"

@@ -21,6 +21,21 @@
       "description": "Long-form 16:9 YouTube explainers (8-10 min): researched chaptered script, cloned narrator with a voice approval gate, research-driven art direction per video, GPU canvas/WebGL + three.js render, per-chapter score, subtitles, chapters, A/B thumbnails, YouTube copy."
     },
     {
+      "name": "yk-reel",
+      "source": "./plugins/yk-reel",
+      "description": "Long-form 16:9 YouTube explainers in the approved monochrome editorial look at 4K 60 fps; cloned narrator and music generated on Kaggle's free 2x T4, local GPU render, voice approval gate, three research-backed thumbnails, YouTube copy."
+    },
+    {
+      "name": "xk-reel",
+      "source": "./plugins/xk-reel",
+      "description": "X-Reel's 9:16 explainer reels (same story, looks and quality) with the narrator takes, Whisper check and music on Kaggle's free 2x T4: voice in ~6 min instead of ~25, local GPU free for the render."
+    },
+    {
+      "name": "tk-reel",
+      "source": "./plugins/tk-reel",
+      "description": "Trial: XK-Reel's short-form workflow rendered in the black-and-white editorial look of yk-reel (true monochrome finish, white captions, three covers)."
+    },
+    {
       "name": "jscan",
       "source": "./plugins/jscan",
       "description": "Job-hunt workflow: recent jobs (remote first, newest first, up to ~3 yrs), years verified from each job text, dated Top-50 Excel with no duplicates, tailored one-page resumes via the resume plugin."

@@ -1,0 +1,19 @@
+{
+  "name": "xk-reel",
+  "version": "1.0.0",
+  "description": "XK-Reel: X-Reel 5.2 (story-first 9:16 explainer reels, registry + analytics, varied looks, cloned narrator, pro render, captions, posting copy) with the narrator takes + Whisper check and the ACE-Step music generated on Kaggle's free 2x T4 via kgpu.py: same result, voice ~6 min instead of ~25, local GPU free for the render.",
+  "author": {
+    "name": "Nishant Rana"
+  },
+  "keywords": [
+    "reel",
+    "shorts",
+    "video",
+    "science",
+    "explainer",
+    "animation",
+    "tts",
+    "music",
+    "kaggle"
+  ]
+}

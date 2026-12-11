@@ -2,6 +2,9 @@
 
 Versions continue from the `science-reel-maker` skill (4.0.0 was its last release under that name).
 
+## 5.2.1 (11 Dec 2026)
+- Three cover variants (A/B/C) for every reel, researched first, all delivered; the user picks at upload (standing rule 9, Phase 9b).
+
 ## 5.2.0 (11 Dec 2026), resumable voice, safer long jobs, acronym rule
 Lessons from the first long-form video (Terraform explainer); story, picture and mix are unchanged.
 - scripts/voice_f5.py: resumable. Every take is saved with a .json of its text, mood, settings and seed; a rerun after a crash, restart or stop reuses matching takes (re-checked by Whisper) and only makes missing or changed ones. Reused takes are not rewritten. "licence"/"license" normalised in the word check. Tested: rerun reuses all takes; editing one line regenerates only that line.

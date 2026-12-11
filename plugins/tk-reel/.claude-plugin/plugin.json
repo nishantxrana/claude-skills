@@ -1,0 +1,20 @@
+{
+  "name": "tk-reel",
+  "version": "1.0.0",
+  "description": "TK-Reel (trial): the XK-Reel short-form workflow (story-first 9:16 explainer reels, registry + analytics, cloned narrator and music on Kaggle, captions, posting copy) rendered in the black-and-white editorial look approved for the long-form Kubernetes video (editorial9.js kit, true monochrome finish, three covers).",
+  "author": {
+    "name": "Nishant Rana"
+  },
+  "keywords": [
+    "reel",
+    "shorts",
+    "video",
+    "science",
+    "explainer",
+    "animation",
+    "tts",
+    "music",
+    "kaggle",
+    "monochrome"
+  ]
+}

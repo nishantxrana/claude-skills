@@ -1,5 +1,8 @@
 # Changelog (y-reel)
 
+## 1.0.1 (11 Dec 2026)
+- Three thumbnail variants always, researched first, all delivered; the user picks at upload (standing rule 9, Phase 9).
+
 ## 1.0.0 (11 Dec 2026), first release
 Built from the first long-form video, "Terraform in 9 Minutes" (10 Dec 2026, examples/terraform), and every lesson from making it.
 - 16:9 engine (engine/doc.js, fork of x-reel core + pro): multi-sentence scenes, landscape WebGL finish, code editor, terminal, console mock, nodes/arrows/callouts, chapter lower thirds, brand icons, Ken Burns photos; three.js server kit (engine/kit3d/servers3d.js).

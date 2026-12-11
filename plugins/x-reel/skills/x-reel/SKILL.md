@@ -22,6 +22,7 @@ Invoke as `/x-reel:x-reel`. This is the maintained plugin version (repo `claude-
 6. **One great reel beats two average ones.** The user posts one reel a day. Spend the time on story, research and visual craft (render time is allowed to grow).
 7. **Variety (YouTube inauthentic-content policy).** Since July 2025 YouTube does not monetise content that is "mass-produced or repetitive", "made with a template with little to no variation across videos" or feels repetitive after watching several in a row (YouTube channel monetization policies, support.google.com/youtube/answer/1311392; a July 2026 update reportedly adds AI personas discussing topics: check the live page when in doubt). So no two consecutive reels share their primary visual mode or story shape, and lengths, palettes and music moods vary (Phase A step 4).
 8. **Posting copy.** The user posts on Instagram, Facebook, YouTube Shorts and TikTok and pastes ONE shared description into all of them, plus a separate YouTube title. The description carries at most 5 hashtags in total. See Phase 10.
+9. **Three cover variants, always (user rule, 11 Dec 2026).** Every reel gets THREE covers, A, B and C, each a different researched hook or composition (look at the top-performing reels/shorts on the topic first); all three go to `~/Content/pending/<slug>/thumbnail/` and to the user. The user always picks at upload time: never choose for them, never deliver only one.
 
 ## What is bundled (`<skill>` = this skill's base directory)
 
@@ -361,7 +362,7 @@ Copy `scripts/mix.py` to the project; set `STOPS` (a 0.45 s music stop ending on
 
 ## Phase 9b - Cover image (every reel)
 
-Every reel also gets a cover image (the thumbnail chosen when uploading): 1080x1920 JPG, `<slug>-reel_cover.jpg`, saved in `~/Content/pending/<slug>/thumbnail/`. The approved look (30 Nov 2026) is `examples/noise-cancelling-cover/reference_cover.jpg`; a colourful neon version with an equation title, glow rings and extra labels was rejected as "too colourful, not professional" (`rejected_cover_colorful.jpg`).
+Every reel gets THREE cover images (standing rule 9), 1080x1920 JPG, `<slug>-reel_cover_A.jpg`, `_B.jpg`, `_C.jpg`, all saved in `~/Content/pending/<slug>/thumbnail/` and all sent to the user, who picks one when uploading. The approved look (30 Nov 2026) is `examples/noise-cancelling-cover/reference_cover.jpg`; a colourful neon version with an equation title, glow rings and extra labels was rejected as "too colourful, not professional" (`rejected_cover_colorful.jpg`).
 
 **Style rules (professional, minimal, clickable):**
 - One focal point: the reel's hero object as a product shot (3D object or the best illustration), centred, on a near-black studio background with one soft spotlight and a floor shadow. No bokeh, rings, god-ray drama, callouts or labels.
@@ -373,10 +374,10 @@ Every reel also gets a cover image (the thumbnail chosen when uploading): 1080x1
 - Remove anything that makes the object look cute (dots that read as eyes, faces).
 
 **How to build it:**
-1. Write 3 headline candidates; pick the one with the strongest contradiction in the fewest words.
+1. Research first: `vidiq_youtube_search` (type video, order viewCount, the topic + "shorts") and look at the top 5-8 covers. Then plan three DIFFERENT variants, each testing one proven pattern, e.g. A = contradiction headline + hero product shot, B = the hook's number or claim as the headline, C = a different hero angle or the reveal image. Each variant has its own headline (2-5 words, strongest contradiction in the fewest words).
 2. In the project folder, copy `<skill>/engine/cover.html` to `cover.html` (replace `<!--KIT3D-->` with the reel's 3D kit script, or remove the three_classic.js line; replace `<!--IMAGES-->` with the `img_*.js` lines the hero needs). Write `cover.js` with `window.COVER={lines:[[...],[...],[...]], size, y, spot:[x,y], light:[x,y], hero:c=>{...}, signal:c=>{...}}`, reusing the reel's own drawing functions from `scenes.js` (copy `examples/noise-cancelling-cover/cover.js` as the pattern).
-3. Render each variant: `PAGE="cover.html?v=0" MB=1 <tools>/venv/bin/python rend.py times 0 && mv s_000.0.jpg cover_0.jpg` (v=1, v=2 likewise), make a sheet with `review_sheet.py stills`, Read it, pick one, then Read the chosen JPG at full size and check: headline not overlapped by the hero, hero clear at thumbnail size, no cute or cluttered details, palette discipline.
-4. Save the chosen one as `~/Content/pending/<slug>/thumbnail/<slug>-reel_cover.jpg`; keep the other variants with the working files.
+3. Render each variant: `PAGE="cover.html?v=0" MB=1 <tools>/venv/bin/python rend.py times 0 && mv s_000.0.jpg cover_0.jpg` (v=1, v=2 likewise), make a sheet with `review_sheet.py stills`, Read it, then Read EACH JPG at full size and check: headline not overlapped by the hero, hero clear at thumbnail size, no cute or cluttered details, palette discipline. Fix any variant that fails; do not drop it.
+4. Save all three as `~/Content/pending/<slug>/thumbnail/<slug>-reel_cover_A.jpg`, `_B.jpg`, `_C.jpg` and send all three with one line each on the hook it tests. Never pick for the user.
 
 ---
 

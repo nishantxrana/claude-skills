@@ -1,0 +1,38 @@
+[
+ {
+  "name": "open",
+  "seed": 11,
+  "dur": 75,
+  "caption": "dark cinematic tech thriller underscore, ticking clock pulse, deep low synth drone, sparse taiko hits, rising tension, suspenseful, modern trailer sound design, instrumental, no vocals, 100 bpm, D minor"
+ },
+ {
+  "name": "bedA",
+  "seed": 21,
+  "dur": 120,
+  "caption": "modern tech explainer underscore, warm analog synth arpeggio, soft plucked bass, light minimal electronic beat, focused and curious, optimistic, steady all the way through, unobtrusive background for narration, instrumental, no vocals, 96 bpm, F major"
+ },
+ {
+  "name": "bedB",
+  "seed": 33,
+  "dur": 120,
+  "caption": "smooth lo-fi electronic underscore for a technology documentary, mellow rhodes chords, soft sidechained pads, gentle hi-hats, calm and thoughtful, steady all the way through, background for narration, instrumental, no vocals, 90 bpm, A minor"
+ },
+ {
+  "name": "bedC",
+  "seed": 47,
+  "dur": 120,
+  "caption": "sleek corporate tech underscore, pulsing synth bass, glassy bell arpeggios, crisp light percussion, confident and modern, steady all the way through, background for narration, instrumental, no vocals, 100 bpm, C major"
+ },
+ {
+  "name": "bedD",
+  "seed": 58,
+  "dur": 120,
+  "caption": "minimal cinematic electronic underscore, slow evolving synth pads, soft piano motif, subtle pulse, mysterious then hopeful, steady all the way through, background for narration, instrumental, no vocals, 92 bpm, E minor"
+ },
+ {
+  "name": "fin",
+  "seed": 71,
+  "dur": 100,
+  "caption": "uplifting cinematic electronic finale, building synth arpeggio, warm strings and pads, hopeful triumphant resolution, ends on a soft final chord, instrumental, no vocals, 96 bpm, F major"
+ }
+]
